@@ -1,0 +1,4 @@
+plaintext
+streamlit
+pandas
+plotly
