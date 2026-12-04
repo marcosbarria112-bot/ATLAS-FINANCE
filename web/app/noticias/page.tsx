@@ -86,7 +86,7 @@ export default function NewsPage() {
             <div className="panel">
               <h2 className="h2" style={{ marginBottom: 8 }}>Cómo leer una noticia</h2>
               <ul className="prose" style={{ paddingLeft: 18, margin: 0 }}>
-                <li>El punto verde indica una noticia positiva; el rojo, negativa.</li>
+                <li>“▲ Positiva” y “▼ Negativa” indican cómo podría afectar al precio.</li>
                 <li>“Impacto alto” significa que suele mover los precios con fuerza.</li>
                 <li>Una noticia no es una orden de compra o venta: pensá en tus objetivos antes de actuar.</li>
               </ul>

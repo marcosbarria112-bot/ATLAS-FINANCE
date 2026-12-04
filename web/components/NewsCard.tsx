@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { NewsItem } from "@/lib/market/types";
 import { timeAgo } from "@/lib/format";
 
+const TONE: Record<string, string> = { positivo: "▲ Positiva", negativo: "▼ Negativa", neutral: "Neutral" };
 const IMPACT = { alto: "Impacto alto", medio: "Impacto medio", bajo: "Impacto bajo" } as const;
 
 export function NewsCard({ item, mine, compact }: { item: NewsItem; mine: string[]; compact?: boolean }) {
@@ -9,7 +10,7 @@ export function NewsCard({ item, mine, compact }: { item: NewsItem; mine: string
   return (
     <article className="news">
       <div className="news-meta">
-        <span className={`news-dot ${item.tone}`} aria-hidden="true" />
+        <span className={`news-tone ${item.tone}`}>{TONE[item.tone] ?? "Neutral"}</span>
         <span>{item.source}</span>
         <span>{timeAgo(item.publishedAt)}</span>
         {item.impact === "alto" && <span className="tag tag-warn">{IMPACT[item.impact]}</span>}

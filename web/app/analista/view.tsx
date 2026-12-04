@@ -93,7 +93,7 @@ export function AnalystView() {
       <div className="chat-log" aria-live="polite">
         {msgs.length === 0 && (
           <div className="chat-empty">
-            <IconSpark width={28} height={28} style={{ color: "var(--brass)" }} />
+            <span className="chat-empty-mark"><IconSpark width={24} height={24} /></span>
             <h2>¿Qué querés entender hoy?</h2>
             <p className="sub">Preguntá por un activo, pedí una comparación, revisá el riesgo de tu cartera o pedí que te explique un concepto.</p>
             <div className="chat-suggest">
