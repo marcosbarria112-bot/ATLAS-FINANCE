@@ -47,6 +47,10 @@ describe.skipIf(!url)("suscripciones en Postgres", () => {
     expect(got?.status).toBe("authorized");
     expect(got?.createdAt).toBe(base.createdAt);
     expect(entitlementFor(got, new Date("2026-12-10")).plan).toBe("premium");
+    // Botón de baja sin login: encuentra la suscripción por el email de pago o el de la cuenta.
+    expect(await store.findLiveByEmail("U1@example.com")).toHaveLength(1);
+    expect(await store.findLiveByEmail("sub-u1@EXAMPLE.com")).toHaveLength(1);
+    expect(await store.findLiveByEmail("nadie@example.com")).toHaveLength(0);
 
     await store.save({ ...base, preapprovalId: "pre_2", externalReference: base.externalReference + "x", createdAt: "2026-12-05T00:00:00.000Z" });
     expect((await store.getByUser("sub-u1"))?.preapprovalId).toBe("pre_2");

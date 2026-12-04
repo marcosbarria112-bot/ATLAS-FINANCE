@@ -9,6 +9,7 @@ import { IconChart, IconCompare, IconCrown, IconHome, IconNews, IconSpark, IconW
 import { usePlan } from "./plan";
 import { AccountButton, SaveNudge } from "./Account";
 import { Onboarding } from "./Onboarding";
+import { SiteFooter } from "./SiteFooter";
 import { useStore } from "./store";
 
 const NAV = [
@@ -19,6 +20,9 @@ const NAV = [
   { href: "/noticias", label: "Noticias", desc: "Lo que mueve tus activos", Icon: IconNews },
   { href: "/analista", label: "Analista IA", desc: "Preguntá lo que quieras", Icon: IconSpark },
 ];
+
+// Trámites y textos legales: accesibles sin pasos previos (Disposición 954/2025).
+const NO_ONBOARDING = ["/baja", "/arrepentimiento", "/legal"];
 
 function Tape() {
   const { quotes } = useAllQuotes();
@@ -90,7 +94,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               ))}
             </div>
           </div>
-          <Link href="/suscripcion#baja" className="unsubscribe-link">Botón de baja</Link>
           <div className={`data-badge ${live ? "live" : ""}`}>
             <i />
             <span>{live ? "Datos de mercado en vivo" : "Datos de demostración: los precios son simulados"}</span>
@@ -104,9 +107,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <AccountButton />
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content">
+          {children}
+          <SiteFooter />
+        </main>
       </div>
-      {ready && !onboarded && <Onboarding />}
+      {ready && !onboarded && !NO_ONBOARDING.some((p) => path.startsWith(p)) && <Onboarding />}
     </div>
   );
 }
