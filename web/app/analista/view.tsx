@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LEVELS } from "@/lib/level";
@@ -83,6 +84,9 @@ export function AnalystView() {
           <span className="tag tag-brass">Nivel {levelLabel}</span>
           <span className="tag">{holdings.length} activos en cartera</span>
           {engine && <span className="tag">{engine === "claude" ? "Modelo de IA" : "Motor local"}</span>}
+          {engine === "local-free" && (
+            <Link href="/planes?f=ai-claude" className="tag tag-brass">Con Premium responde la IA avanzada</Link>
+          )}
         </div>
       </div>
 
