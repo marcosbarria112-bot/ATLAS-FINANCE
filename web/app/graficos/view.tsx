@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { describeProfile, profile, riskLabel } from "@/lib/analysis";
+import { benchmarkFor, getAsset, TYPE_EXPLAIN, TYPE_LABEL } from "@/lib/catalog";
+import { pct, price, tone } from "@/lib/format";
+import type { Range } from "@/lib/market/types";
+import { AssetPicker } from "@/components/AssetPicker";
+import { useHistory } from "@/components/data";
+import { IconStar } from "@/components/icons";
+import { Legal } from "@/components/Legal";
+import { Markdown } from "@/components/Markdown";
+import { ProChart } from "@/components/ProChart";
+import { useStore } from "@/components/store";
+import { Term } from "@/components/Term";
+
+const RANGES: Range[] = ["1M", "3M", "6M", "1A", "2A"];
+
+export function ChartsView() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const symbol = (params.get("s") ?? "GGAL").toUpperCase();
+  const asset = getAsset(symbol) ?? getAsset("GGAL")!;
+  const [range, setRange] = useState<Range>("2A");
+  const { level, watchlist, toggleWatch } = useStore();
+  const { candles, error } = useHistory(asset.symbol, range);
+  const full = useHistory(asset.symbol, "2A");
+  const bench = useHistory(benchmarkFor(asset), "2A");
+
+  const p = useMemo(
+    () => (full.candles && bench.candles ? profile(asset.symbol, full.candles, bench.candles) : null),
+    [full.candles, bench.candles, asset.symbol],
+  );
+  const last = candles?.[candles.length - 1];
+  const prev = candles?.[candles.length - 2];
+  const dayChg = last && prev ? (last.close / prev.close - 1) * 100 : 0;
+  const watched = watchlist.includes(asset.symbol);
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <div className="sub" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+            <span className="tag">{TYPE_LABEL[asset.type]}</span>
+            <span>{asset.market} · {asset.sector} · {asset.currency}</span>
+          </div>
+          <h1 className="page-title">{asset.name}</h1>
+          <div style={{ display: "flex", gap: 16, alignItems: "baseline", marginTop: 10 }}>
+            <span className="serif-num" style={{ fontSize: 38 }}>{last ? price(last.close) : "—"}</span>
+            <span className={tone(dayChg)} style={{ fontWeight: 600 }}>{pct(dayChg)} hoy</span>
+          </div>
+          {level === "principiante" && <p className="page-lead">{TYPE_EXPLAIN[asset.type]}</p>}
+        </div>
+        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+          <AssetPicker value={asset.symbol} onChange={(s) => router.push(`/graficos?s=${s}`)} label="Buscar acción, CEDEAR, bono…" />
+          <button className="btn" aria-pressed={watched} onClick={() => toggleWatch(asset.symbol)}>
+            <IconStar filled={watched} width={16} height={16} style={{ color: "var(--brass)" }} />
+            {watched ? "Siguiendo" : "Seguir"}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid g-chart">
+        <div className="panel" style={{ paddingBottom: 18 }}>
+          <div className="panel-head">
+            <div className="chips" role="group" aria-label="Período">
+              {RANGES.map((r) => (
+                <button key={r} className="chip" aria-pressed={range === r} onClick={() => setRange(r)}>{r}</button>
+              ))}
+            </div>
+            {level === "principiante" && (
+              <span className="sub">Marcá precios importantes con las herramientas de la izquierda.</span>
+            )}
+          </div>
+          {error && <p className="down">No pudimos cargar el gráfico: {error}</p>}
+          {candles ? (
+            <ProChart symbol={asset.symbol} candles={candles} level={level} height={540} />
+          ) : (
+            <div className="skeleton" style={{ height: 560 }} />
+          )}
+        </div>
+
+        <div className="grid" style={{ alignContent: "start" }}>
+          <div className="panel">
+            <div className="panel-head"><h2 className="h2">Ficha del activo</h2><span className="sub">Último año</span></div>
+            {p ? (
+              <dl className="facts">
+                <div><dt>Rendimiento 1 año</dt><dd className={tone(p.ret1y)}>{pct(p.ret1y * 100)}</dd></div>
+                <div><dt>Rendimiento 3 meses</dt><dd className={tone(p.ret3m)}>{pct(p.ret3m * 100)}</dd></div>
+                <div><dt><Term k="volatilidad">Riesgo</Term></dt><dd>{riskLabel(p.vol)}{level !== "principiante" && <span className="sub"> · {pct(p.vol * 100, 1, false)}</span>}</dd></div>
+                <div><dt><Term k="drawdown">Caída máxima</Term></dt><dd className="down">{pct(p.maxDD * 100, 1)}</dd></div>
+                <div><dt><Term k="tendencia">Tendencia</Term></dt><dd className={p.trend === "alcista" ? "up" : p.trend === "bajista" ? "down" : ""}>{p.trend}</dd></div>
+                {level !== "principiante" && (
+                  <div><dt><Term k="rsi">RSI 14</Term></dt><dd>{p.rsi?.toFixed(1).replace(".", ",")} <span className="sub">{p.rsiZone}</span></dd></div>
+                )}
+                {level === "experto" && (
+                  <>
+                    <div><dt><Term k="sharpe">Sharpe</Term></dt><dd>{p.sharpe.toFixed(2).replace(".", ",")}</dd></div>
+                    <div><dt><Term k="beta">Beta vs {benchmarkFor(asset)}</Term></dt><dd>{p.beta.toFixed(2).replace(".", ",")}</dd></div>
+                    <div><dt>SMA 50 / 200</dt><dd>{price(p.sma50 ?? NaN)} / {price(p.sma200 ?? NaN)}</dd></div>
+                  </>
+                )}
+              </dl>
+            ) : (
+              <div className="skeleton" style={{ height: 200 }} />
+            )}
+          </div>
+          <div className="panel ask">
+            <div className="panel-head"><h2 className="h2">Lectura del analista</h2></div>
+            <div className="prose">{p ? <Markdown text={describeProfile(p, level, asset)} /> : <div className="skeleton" style={{ height: 120 }} />}</div>
+            <Link className="btn btn-sm" style={{ marginTop: 12 }} href={`/analista?q=${encodeURIComponent(`Analizá ${asset.symbol}`)}`}>Profundizar con el analista</Link>
+          </div>
+        </div>
+      </div>
+      <Legal />
+    </>
+  );
+}
