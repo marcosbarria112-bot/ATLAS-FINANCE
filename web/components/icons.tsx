@@ -1,0 +1,38 @@
+// Íconos de trazo propios (24x24, stroke 1.6) para mantener un lenguaje visual único.
+type P = React.SVGProps<SVGSVGElement>;
+const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
+export const IconHome = (p: P) => (<svg {...base} {...p}><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10v9h12v-9" /><path d="M10 19v-5h4v5" /></svg>);
+export const IconChart = (p: P) => (<svg {...base} {...p}><path d="M4 19h16" /><path d="M7 15V9" /><path d="M7 7v1" /><path d="M12 16V6" /><path d="M17 14v-4" /><path d="M17 8V7" /></svg>);
+export const IconWallet = (p: P) => (<svg {...base} {...p}><rect x="3.5" y="6" width="17" height="13" rx="2.5" /><path d="M3.5 10h17" /><path d="M16 14.5h1.5" /><path d="M6 6V5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V6" /></svg>);
+export const IconCompare = (p: P) => (<svg {...base} {...p}><path d="M7 4v16" /><path d="M17 4v16" /><path d="m4 8 3-3 3 3" /><path d="m14 16 3 3 3-3" /></svg>);
+export const IconNews = (p: P) => (<svg {...base} {...p}><path d="M5 5h11v14H6a1 1 0 0 1-1-1z" /><path d="M16 9h3v9a1 1 0 0 1-1 1h-2" /><path d="M8 9h5" /><path d="M8 12.5h5" /><path d="M8 16h3" /></svg>);
+export const IconSpark = (p: P) => (<svg {...base} {...p}><path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 18l-1.8-5.9-5.7-1.6L10.2 9z" /><path d="M18.5 16.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z" /></svg>);
+export const IconInfo = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>);
+export const IconPlus = (p: P) => (<svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>);
+export const IconTrash = (p: P) => (<svg {...base} {...p}><path d="M5 7h14" /><path d="M9 7V5h6v2" /><path d="M7 7l1 12h8l1-12" /></svg>);
+export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (<svg {...base} {...p} fill={filled ? "currentColor" : "none"}><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" /></svg>);
+export const IconSend = (p: P) => (<svg {...base} {...p}><path d="M5 12h13" /><path d="m13 6 6 6-6 6" /></svg>);
+export const IconSearch = (p: P) => (<svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>);
+// Herramientas de dibujo
+export const IconCursor = (p: P) => (<svg {...base} {...p}><path d="m6 4 12 7-5.5 1.5L10 18z" /></svg>);
+export const IconTrend = (p: P) => (<svg {...base} {...p}><path d="M5 18 19 6" /><circle cx="5" cy="18" r="1.6" /><circle cx="19" cy="6" r="1.6" /></svg>);
+export const IconHLine = (p: P) => (<svg {...base} {...p}><path d="M3 12h18" /><circle cx="12" cy="12" r="1.6" /></svg>);
+export const IconRay = (p: P) => (<svg {...base} {...p}><path d="M5 17 21 7" strokeDasharray="0" /><circle cx="5" cy="17" r="1.6" /></svg>);
+export const IconRect = (p: P) => (<svg {...base} {...p}><rect x="4.5" y="6.5" width="15" height="11" rx="1" /></svg>);
+export const IconFib = (p: P) => (<svg {...base} {...p}><path d="M4 5h16M4 9.5h16M4 13h16M4 19h16" /></svg>);
+export const IconMeasure = (p: P) => (<svg {...base} {...p}><path d="M5 19 19 5" /><path d="M5 14v5h5" /><path d="M14 5h5v5" /></svg>);
+export const IconText = (p: P) => (<svg {...base} {...p}><path d="M6 6h12M12 6v13" /></svg>);
+export const IconBell = (p: P) => (<svg {...base} {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>);
+
+export function Logo({ className }: { className?: string }) {
+  // Meridianos y una ruta ascendente: un globo de atlas que también es un gráfico.
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
+      <circle cx="16" cy="16" r="13.5" fill="none" stroke="#c8a96a" strokeWidth="1.4" />
+      <ellipse cx="16" cy="16" rx="6" ry="13.5" fill="none" stroke="#c8a96a" strokeWidth="1" opacity="0.55" />
+      <path d="M2.8 16h26.4" stroke="#c8a96a" strokeWidth="1" opacity="0.55" />
+      <path d="M6 21.5 12 17l4.5 2.5L26 9.5" fill="none" stroke="#e9eef4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
