@@ -15,7 +15,7 @@ export default function NewsPage() {
   const { holdings, watchlist, fx, level } = useStore();
   const symbols = holdings.map((h) => h.symbol);
   const { quotes } = useQuotes(symbols);
-  const { items, loading } = useNews(symbols);
+  const { items, loading, error, attribution } = useNews(symbols);
   const [filter, setFilter] = useState<Filter>("para-vos");
   const [topic, setTopic] = useState<string | null>(null);
 
@@ -45,6 +45,13 @@ export default function NewsPage() {
         <div className="notice" style={{ marginBottom: 20 }}>
           <IconInfo />
           <span>Estas son noticias de ejemplo para mostrar cómo funciona el feed personalizado. Las noticias reales llegan al conectar un proveedor de noticias con licencia.</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="notice" style={{ marginBottom: 20 }}>
+          <IconInfo />
+          <span>No pudimos traer las noticias en este momento. Probá de nuevo en unos minutos.</span>
         </div>
       )}
 
@@ -87,7 +94,7 @@ export default function NewsPage() {
           )}
         </div>
       </div>
-      <Legal />
+      <Legal source={attribution} />
     </>
   );
 }
