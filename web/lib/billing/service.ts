@@ -221,3 +221,13 @@ export async function handleNotification(topic: BillingTopic, dataId: string): P
   if (next) await store.save(next);
   return next;
 }
+
+/**
+ * Antes de borrar una cuenta: si tiene una suscripción activa o pausada, se cancela en
+ * Mercado Pago para que no siga cobrando. Si Mercado Pago falla, lanza y la cuenta no se borra.
+ */
+export async function cancelBeforeAccountDeletion(userId: string): Promise<void> {
+  const rec = await getSubscriptionStore().getByUser(userId);
+  if (!rec || !isLive(rec) || !isBillingConfigured()) return;
+  await updatePreapprovalStatus(rec.preapprovalId, LIFECYCLE.cancel);
+}

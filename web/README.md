@@ -104,33 +104,13 @@ período pagado. Hay un enlace "Botón de baja" en el menú lateral y al pie de 
 2. En *Webhooks*, URL `https://<tu-dominio>/api/webhooks/mercadopago`, eventos **Planes y suscripciones**
    (`subscription_preapproval`, `subscription_authorized_payment`), y copiar la clave secreta.
 3. Variables: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `APP_URL` (https en producción).
-4. Probar con un comprador de prueba de Mercado Pago: en desarrollo, `ATLAS_DEV_AUTH=1` y
-   `ATLAS_DEV_USER_EMAIL=<email del comprador de prueba>` simulan la sesión.
+4. Probar con un comprador de prueba de Mercado Pago, entrando con su cuenta. Sin login ni base configurados,
+   `ATLAS_DEV_AUTH=1` y `ATLAS_DEV_USER_EMAIL=<email del comprador de prueba>` simulan la sesión (solo desarrollo).
 
-**Integración con el login y la base de datos.** El cobro depende de dos puntos que el login reemplaza:
-- `lib/auth/session.ts` → `getSessionUser()` debe devolver `{ id, email }` del usuario logueado.
-- `lib/billing/store.ts` → implementar `SubscriptionStore` contra la base. Tabla sugerida:
-
-```sql
-create table subscriptions (
-  preapproval_id     text primary key,
-  user_id            text not null references users(id),
-  external_reference text not null unique,
-  offer_id           text not null,
-  status             text not null,          -- pending | authorized | paused | canceled
-  payer_email        text not null,
-  init_point         text,
-  next_payment_date  timestamptz,
-  paid_through       timestamptz,
-  cancel_code        text,
-  canceled_at        timestamptz,
-  created_at         timestamptz not null default now(),
-  updated_at         timestamptz not null default now()
-);
-create index subscriptions_user_idx on subscriptions (user_id, created_at desc);
-```
-
-Hasta entonces se guarda en memoria del proceso: sirve para probar, no para cobrar en producción.
+**Login y base.** El cobro usa la sesión de Better Auth (`lib/auth/session.ts` → `currentUser()`) y guarda las
+suscripciones en la tabla `subscription` de la misma base (`db/migrations/002_subscriptions.sql`, se aplica con
+`npm run db:migrate`). Sin `DATABASE_URL` se guardan en memoria: sirve para probar, no para cobrar en producción.
+Al borrar la cuenta, primero se cancela la suscripción en Mercado Pago.
 
 ## Despliegue
 
@@ -146,7 +126,7 @@ Pensada para Vercel: importar el repo con *Root Directory* = `web`. Variables: `
 - Cobro (Mercado Pago Suscripciones) y revisión legal de los textos.
 
 - Login y base de datos por usuario (hoy la cartera y los dibujos se guardan en el navegador).
-- Conectar el cobro al login y a la base (ver *Planes y cobro*), homologar la integración y pasar a credenciales de producción.
+- Probar el cobro de punta a punta con credenciales de prueba, homologar y pasar a credenciales de producción.
 - Revisión legal de los textos (términos, baja, arrepentimiento, datos del titular).
 
 Los gráficos usan [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts)

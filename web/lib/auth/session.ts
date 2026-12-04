@@ -1,18 +1,18 @@
-// Punto único de identidad para el cobro.
-//
-// El login y la base por usuario se agregan en otro trabajo. Cuando estén, reemplazá
-// el cuerpo de getSessionUser() por la sesión real (por ejemplo `const s = await auth()`)
-// y devolvé el mismo shape. Nada más del módulo de cobro depende de cómo se hace el login.
+// Punto único de identidad para el cobro: el usuario logueado con Better Auth (lib/server/auth.ts).
+
+import { currentUser } from "@/lib/server/auth";
 
 export interface SessionUser {
-  /** Identificador estable del usuario (el mismo que usa la base de datos). */
+  /** Id del usuario en la tabla "user" (Better Auth). */
   id: string;
-  /** Email verificado: se envía a Mercado Pago como payer_email. */
+  /** Email de la cuenta: se envía a Mercado Pago como payer_email. */
   email: string;
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  // Modo desarrollo: un usuario fijo para probar el flujo de cobro sin login.
+  const user = await currentUser();
+  if (user) return { id: user.id, email: user.email };
+  // Solo desarrollo: usuario fijo para probar el cobro sin configurar Google.
   // Nunca se activa en producción aunque la variable quede cargada por error.
   if (process.env.ATLAS_DEV_AUTH === "1" && process.env.NODE_ENV !== "production") {
     return {

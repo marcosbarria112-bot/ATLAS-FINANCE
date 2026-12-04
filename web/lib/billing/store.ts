@@ -1,13 +1,11 @@
 // Dónde se guardan las suscripciones.
 //
-// Hoy: en memoria del proceso (sirve para desarrollo y para probar con un solo servidor).
-// Cuando exista la base por usuario, implementá SubscriptionStore contra esa base
-// (tabla sugerida en web/README.md) y devolvela en getSubscriptionStore().
-// En Vercel cada función puede correr en otra instancia: sin base, lo que guarda el
-// webhook puede no verlo la siguiente petición. Por eso /api/billing/me además
-// reconcilia con Mercado Pago cuando conoce el id de la suscripción.
+// Con DATABASE_URL: Postgres (tabla `subscription`, migración 002), la misma base del login.
+// Sin base: en memoria del proceso, solo para desarrollo. En Vercel cada función puede correr
+// en otra instancia, así que sin base no se puede cobrar en producción.
 
 import type { SubscriptionRecord } from "./entitlement";
+import { createPgStore } from "./pg-store";
 
 export interface SubscriptionStore {
   /** La suscripción más reciente del usuario, o null. */
@@ -42,9 +40,13 @@ const g = globalThis as unknown as { __atlasSubs?: SubscriptionStore };
 
 export function getSubscriptionStore(): SubscriptionStore {
   // globalThis evita perder los datos con la recarga en caliente de `next dev`.
+  if (!g.__atlasSubs && process.env.DATABASE_URL) {
+    // Import diferido: el pool vive en un módulo solo de servidor.
+    g.__atlasSubs = createPgStore(async () => (await import("@/lib/server/db")).getPool());
+  }
   if (!g.__atlasSubs) {
     if (process.env.NODE_ENV === "production") {
-      console.warn("[atlas-billing] Usando almacenamiento en memoria: conectá la base de datos antes de cobrar en producción.");
+      console.warn("[atlas-billing] Sin DATABASE_URL: las suscripciones se guardan en memoria. No cobres así en producción.");
     }
     g.__atlasSubs = createMemoryStore();
   }

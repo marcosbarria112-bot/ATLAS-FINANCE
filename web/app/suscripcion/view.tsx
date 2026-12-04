@@ -11,6 +11,7 @@ import type { Offer, OfferId } from "@/lib/billing/plans";
 import type { LifecycleAction } from "@/lib/billing/entitlement";
 import type { PublicSubscription } from "@/lib/billing/service";
 import { IconCheck, IconCrown, IconInfo, IconLock } from "@/components/icons";
+import { SignInButton } from "@/components/Account";
 import { Legal } from "@/components/Legal";
 import { usePlan } from "@/components/plan";
 
@@ -120,6 +121,7 @@ export function SubscriptionView({ offers }: { offers: Record<OfferId, Offer> })
           <b>Iniciá sesión para suscribirte</b>
           <p className="sub">Tu plan queda asociado a tu cuenta para que lo uses en cualquier dispositivo.</p>
         </div>
+        <SignInButton className="btn btn-google" />
       </div>
     );
   } else if (!me.configured) {
