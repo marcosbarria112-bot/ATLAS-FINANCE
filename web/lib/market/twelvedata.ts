@@ -4,7 +4,6 @@
 // (mostrar precios a usuarios finales), cobertura de BYMA y demora de los datos.
 
 import { getAsset } from "../catalog";
-import { demoProvider } from "./demo";
 import type { Candle, MarketProvider, Quote, Range } from "./types";
 import { RANGE_DAYS } from "./types";
 
@@ -42,6 +41,7 @@ export const twelveDataProvider: MarketProvider = {
   id: "twelvedata",
   label: "Twelve Data",
   live: true,
+  attribution: "Datos de mercado: Twelve Data",
   async history(symbol: string, range: Range): Promise<Candle[]> {
     const data = await get<TdSeries>("/time_series", {
       ...providerParams(symbol),
@@ -82,6 +82,4 @@ export const twelveDataProvider: MarketProvider = {
     );
     return out.filter((q): q is Quote => q !== null);
   },
-  // Twelve Data no ofrece noticias: se mantiene el feed de ejemplo hasta sumar un proveedor de noticias.
-  news: demoProvider.news,
-};
+  };

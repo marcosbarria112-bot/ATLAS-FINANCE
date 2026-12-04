@@ -54,7 +54,19 @@ export interface MarketProvider {
   label: string;
   /** Si los datos son reales y aptos para mostrar como cotizaciones. */
   live: boolean;
+  /** Demora de los precios en minutos (0 = tiempo real, null = fin del día). */
+  delayMinutes?: number | null;
+  /** Texto de atribución que exige la licencia del proveedor. */
+  attribution?: string;
   history(symbol: string, range: Range): Promise<Candle[]>;
   quotes(symbols: string[]): Promise<Quote[]>;
+}
+
+export interface NewsProvider {
+  id: string;
+  label: string;
+  /** Si las noticias son reales (false = feed de ejemplo). */
+  live: boolean;
+  attribution?: string;
   news(symbols: string[]): Promise<NewsItem[]>;
 }

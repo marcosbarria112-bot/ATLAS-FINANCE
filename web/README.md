@@ -33,17 +33,28 @@ npm run db:migrate           # crea o actualiza las tablas (usa DATABASE_URL)
 npm run build
 ```
 
-## Datos de mercado
+## Datos de mercado y noticias
 
-Toda la app habla con la interfaz `MarketProvider` (`lib/market/types.ts`). Se elige con `MARKET_PROVIDER`:
+Toda la app habla con dos interfaces de `lib/market/types.ts`: `MarketProvider` (precios) y
+`NewsProvider` (noticias). Cada mercado puede usar un proveedor distinto:
 
-| Valor | Uso |
-|---|---|
-| `demo` (por defecto) | Series simuladas y deterministas. **No son cotizaciones reales**; la app lo indica en pantalla. |
-| `twelvedata` | Adaptador para Twelve Data (`TWELVEDATA_API_KEY`). Sin probar: confirmar licencia de redistribución y cobertura de BYMA. |
+| Variable | Qué cubre | Valores |
+|---|---|---|
+| `MARKET_PROVIDER` | Todo, salvo que lo pisen las dos de abajo | `demo` (por defecto), `twelvedata` |
+| `MARKET_PROVIDER_BYMA` | Acciones argentinas, CEDEARs, bonos y Merval | igual que arriba |
+| `MARKET_PROVIDER_US` | Acciones e índices de EE.UU. | igual que arriba |
+| `NEWS_PROVIDER` | Noticias | `demo` (por defecto), `marketaux` |
 
+- `demo`: series simuladas y noticias de ejemplo. **No son datos reales**; la app lo indica en pantalla.
+- `twelvedata` (`TWELVEDATA_API_KEY`): para mostrar precios a usuarios hace falta el plan **Venture** o superior
+  (el plan personal no permite mostrar datos a terceros).
+- `marketaux` (`MARKETAUX_API_KEY`, `MARKETAUX_LANGUAGES`): trae noticias de Argentina y de los activos de la
+  cartera. Se muestra solo título, resumen corto y enlace a la fuente. Requiere permiso escrito de Marketaux
+  para uso comercial.
+
+La comparación de proveedores, costos y licencias está en [`docs/proveedores-de-datos.md`](../docs/proveedores-de-datos.md).
 Yahoo Finance / yfinance no permite uso comercial, por eso no se usa. Para agregar otro proveedor,
-implementá `MarketProvider` y sumalo en `lib/market/index.ts`.
+implementá la interfaz y sumalo en `lib/market/index.ts`.
 
 ## Cuentas y base de datos
 
@@ -76,12 +87,12 @@ probarlo en local y en producción.
 
 ## Despliegue
 
-Pensada para Vercel: importar el repo con *Root Directory* = `web`. Variables: `MARKET_PROVIDER`,
-`TWELVEDATA_API_KEY`, `ANTHROPIC_API_KEY`, `ATLAS_AI_MODEL` (opcional) y las de cuentas de arriba.
+Pensada para Vercel: importar el repo con *Root Directory* = `web`. Variables: ver `.env.example`
+(proveedores de precios y noticias, sus claves, `ANTHROPIC_API_KEY`, `ATLAS_AI_MODEL` y las de cuentas de arriba).
 
 ## Pendientes antes de lanzar
 
-- Proveedor de precios y de noticias con licencia comercial.
+- Firmar los contratos de datos (ver `docs/proveedores-de-datos.md`) y escribir el conector de BYMA con su documentación.
 - Avisos de alertas de precio (mail o push) con un proceso programado que lea `price_alert`.
 - Cobro (Mercado Pago Suscripciones) y revisión legal de los textos.
 
