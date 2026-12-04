@@ -9,6 +9,7 @@ import {
   handleNotification,
   parseExternalReference,
   startSubscription,
+  cancelForConsumerRequest,
 } from "@/lib/billing/service";
 import { createMemoryStore, getSubscriptionStore, setSubscriptionStore } from "@/lib/billing/store";
 import { parseTopic, verifySignature } from "@/lib/billing/webhook";
@@ -173,6 +174,21 @@ describe("flujo con Mercado Pago simulado", () => {
     expect(canceled.cancelCode).toMatch(/^BAJA-[A-Z0-9]{8}$/);
     // Sigue con Premium hasta el fin del período pagado.
     expect(entitlementFor(await getSubscriptionStore().getByUser("google:42"), new Date("2026-12-10")).reason).toBe("grace");
+  });
+
+  it("botón de baja sin login cancela por email y usa el código del trámite", async () => {
+    await startSubscription({ id: "u9", email: "Cliente@Example.com" }, "premium-anual");
+    remote.set("pre_new", { ...remote.get("pre_new")!, status: "authorized", next_payment_date: "2027-12-04T00:00:00Z" });
+    await handleNotification("subscription_preapproval", "pre_new");
+
+    expect(await cancelForConsumerRequest({ email: "otra@example.com", code: "BAJ-1" })).toBe(0);
+    expect(await cancelForConsumerRequest({ email: "cliente@example.com", code: "BAJ-20261204-ABCDE" })).toBe(1);
+    expect(calls.at(-1)).toMatchObject({ method: "PUT", body: { status: "canceled" } });
+    const rec = await getSubscriptionStore().getByUser("u9");
+    expect(rec?.status).toBe("canceled");
+    expect(rec?.cancelCode).toBe("BAJ-20261204-ABCDE");
+    // Una segunda solicitud no vuelve a cancelar.
+    expect(await cancelForConsumerRequest({ email: "cliente@example.com", code: "BAJ-2" })).toBe(0);
   });
 
   it("rechaza ofertas inventadas desde el navegador", async () => {

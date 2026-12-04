@@ -53,6 +53,15 @@ export function createPgStore(getPool: () => Pool | Promise<Pool>): Subscription
       const r = await pool.query<Row>("select * from subscription where preapproval_id = $1", [id]);
       return r.rows[0] ? fromRow(r.rows[0]) : null;
     },
+    async findLiveByEmail(email) {
+      const pool = await getPool();
+      const r = await pool.query<Row>(
+        `select s.* from subscription s join "user" u on u.id = s.user_id
+         where (lower(s.payer_email) = lower($1) or lower(u.email) = lower($1)) and s.status in ('authorized', 'paused')`,
+        [email.trim()],
+      );
+      return r.rows.map(fromRow);
+    },
     async save(s) {
       const pool = await getPool();
       // user_id y created_at no cambian una vez creada la fila.

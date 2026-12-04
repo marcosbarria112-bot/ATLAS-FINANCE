@@ -231,3 +231,29 @@ export async function cancelBeforeAccountDeletion(userId: string): Promise<void>
   if (!rec || !isLive(rec) || !isBillingConfigured()) return;
   await updatePreapprovalStatus(rec.preapprovalId, LIFECYCLE.cancel);
 }
+
+/**
+ * Botón de baja (Disposición 954/2025): cancela en Mercado Pago las suscripciones vivas del usuario
+ * logueado, o si no hay sesión, las asociadas al email informado. Usa el código del trámite como
+ * código de baja. Devuelve cuántas canceló (0 si no había ninguna).
+ */
+export async function cancelForConsumerRequest(args: { userId?: string | null; email: string; code: string }): Promise<number> {
+  if (!isBillingConfigured()) return 0;
+  const store = getSubscriptionStore();
+  const targets: SubscriptionRecord[] = [];
+  if (args.userId) {
+    const rec = await store.getByUser(args.userId);
+    if (rec && isLive(rec)) targets.push(rec);
+  }
+  for (const rec of await store.findLiveByEmail(args.email)) {
+    if (!targets.some((t) => t.preapprovalId === rec.preapprovalId)) targets.push(rec);
+  }
+  for (const rec of targets) {
+    const pre = await updatePreapprovalStatus(rec.preapprovalId, LIFECYCLE.cancel);
+    const updated = applyPreapproval(rec, pre) ?? rec;
+    updated.cancelCode = args.code;
+    updated.canceledAt = updated.canceledAt ?? new Date().toISOString();
+    await store.save(updated);
+  }
+  return targets.length;
+}

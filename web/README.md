@@ -107,7 +107,7 @@ desactiva Premium. `/api/billing/me` además reconcilia con Mercado Pago si el d
 
 **Gestión y botón de baja.** `/suscripcion` permite pausar, reactivar y dar de baja (`POST /api/subscriptions/:id`
 con `pause | reactivate | cancel`). La baja muestra un código de confirmación y conserva Premium hasta el fin del
-período pagado. Hay un enlace "Botón de baja" en el menú lateral y al pie de cada pantalla.
+período pagado. El "Botón de baja de servicio" público (`/baja`, sin login) también cancela en Mercado Pago la suscripción del usuario logueado o la asociada al email informado.
 
 **Configuración.**
 1. En el [panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel/app) crear la app y copiar el

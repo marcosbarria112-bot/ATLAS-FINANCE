@@ -11,6 +11,8 @@ export interface SubscriptionStore {
   /** La suscripción más reciente del usuario, o null. */
   getByUser(userId: string): Promise<SubscriptionRecord | null>;
   getByPreapprovalId(id: string): Promise<SubscriptionRecord | null>;
+  /** Suscripciones activas o pausadas cuyo email de pago (o de la cuenta) coincide. Para el botón de baja sin login. */
+  findLiveByEmail(email: string): Promise<SubscriptionRecord[]>;
   /** Inserta o actualiza por preapprovalId. */
   save(rec: SubscriptionRecord): Promise<void>;
 }
@@ -29,6 +31,12 @@ export function createMemoryStore(): SubscriptionStore {
     async getByPreapprovalId(id) {
       const r = byId.get(id);
       return r ? { ...r } : null;
+    },
+    async findLiveByEmail(email) {
+      const e = email.trim().toLowerCase();
+      return [...byId.values()]
+        .filter((r) => r.payerEmail.toLowerCase() === e && (r.status === "authorized" || r.status === "paused"))
+        .map((r) => ({ ...r }));
     },
     async save(rec) {
       byId.set(rec.preapprovalId, { ...rec });

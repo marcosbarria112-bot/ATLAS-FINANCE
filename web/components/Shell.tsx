@@ -94,7 +94,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               ))}
             </div>
           </div>
-          <Link href="/suscripcion#baja" className="unsubscribe-link">Botón de baja</Link>
           <div className={`data-badge ${live ? "live" : ""}`}>
             <i />
             <span>{live ? "Datos de mercado en vivo" : "Datos de demostración: los precios son simulados"}</span>
