@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Level } from "@/lib/level";
+import { SignInButton } from "./Account";
 import { useStore } from "./store";
 
 // Tres preguntas para ubicar al usuario. Siempre puede cambiar el nivel después.
@@ -34,7 +35,7 @@ const QUESTIONS = [
 ];
 
 export function Onboarding() {
-  const { completeOnboarding } = useStore();
+  const { completeOnboarding, mode } = useStore();
   const [step, setStep] = useState(0);
   const [score, setScore] = useState(0);
 
@@ -70,6 +71,12 @@ export function Onboarding() {
         <button className="btn btn-ghost btn-sm" style={{ marginTop: 18 }} onClick={() => completeOnboarding("principiante")}>
           Omitir y empezar como principiante
         </button>
+        {mode === "guest" && (
+          <div className="onb-account">
+            <span>¿Ya usás Atlas en otro dispositivo?</span>
+            <SignInButton label="Entrar con Google" />
+          </div>
+        )}
         <p className="sub" style={{ marginTop: 14, fontSize: 12 }}>
           Al continuar aceptás los <Link href="/legal/terminos" style={{ textDecoration: "underline" }}>Términos</Link> y la{" "}
           <Link href="/legal/privacidad" style={{ textDecoration: "underline" }}>Política de privacidad</Link>. Atlas es una

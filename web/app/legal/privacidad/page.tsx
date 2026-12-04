@@ -14,15 +14,16 @@ export default function PrivacidadPage() {
       </p>
       <h2>2. Qué datos usamos</h2>
       <ul>
-        <li><strong>Cuenta:</strong> nombre y email, cuando creás una cuenta.</li>
+        <li><strong>Cuenta:</strong> nombre, email y foto de perfil que nos comparte Google cuando entrás con tu cuenta de Google.</li>
         <li><strong>Cartera y preferencias:</strong> activos, cantidades, precios de compra, activos seguidos, dibujos en gráficos y tu nivel de conocimiento.</li>
         <li><strong>Preguntas al Analista IA:</strong> el texto que escribís y el resumen de tu cartera necesario para responder.</li>
         <li><strong>Pagos:</strong> estado de tu suscripción y comprobantes. Los datos de la tarjeta los procesa Mercado Pago, no nosotros.</li>
         <li><strong>Datos técnicos:</strong> dirección IP, navegador y registros de errores, para seguridad y funcionamiento.</li>
       </ul>
       <p>
-        Hoy, mientras no exista la cuenta de usuario, la cartera y las preferencias se guardan solo en tu navegador
-        (almacenamiento local) y no llegan a nuestros servidores salvo cuando consultás al Analista IA.
+        Si usás Atlas sin iniciar sesión, la cartera y las preferencias se guardan solo en tu navegador (almacenamiento
+        local) y no llegan a nuestros servidores salvo cuando consultás al Analista IA. Si entrás con Google, se guardan en
+        nuestra base de datos para que las veas en cualquier dispositivo.
       </p>
       <h2>3. Para qué los usamos</h2>
       <ul>
@@ -36,6 +37,7 @@ export default function PrivacidadPage() {
       <ul>
         <li><strong>Proveedor de inteligencia artificial</strong> (Anthropic, Estados Unidos): recibe tus preguntas y el resumen de cartera cuando usás el Analista IA con el modelo externo.</li>
         <li><strong>Mercado Pago</strong>: procesa los pagos.</li>
+        <li><strong>Google</strong>: para iniciar sesión.</li>
         <li><strong>Proveedores de infraestructura</strong> (hosting, base de datos y email) que actúan por nuestra cuenta.</li>
         <li>Autoridades, solo cuando la ley lo exija.</li>
       </ul>
@@ -47,7 +49,7 @@ export default function PrivacidadPage() {
       </p>
       <h2>6. Cuánto tiempo los guardamos</h2>
       <p>
-        Mientras tengas la cuenta activa. Si la eliminás, borramos tus datos dentro de los 30 días, salvo los que debamos
+        Mientras tengas la cuenta activa. Podés eliminarla desde la página Cuenta; borramos tus datos dentro de los 30 días, salvo los que debamos
         conservar por obligaciones fiscales (por ejemplo, facturas).
       </p>
       <h2>7. Tus derechos</h2>
