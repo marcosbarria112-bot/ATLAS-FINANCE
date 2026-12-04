@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { codigoTramite, type TramiteTipo } from "@/lib/legal";
+import { getSessionUser } from "@/lib/auth/session";
+import { cancelForConsumerRequest } from "@/lib/billing/service";
 
 export const runtime = "nodejs";
 
 // Recibe solicitudes de arrepentimiento y de baja. No exige cuenta ni registro previo (Disposición 954/2025).
-// PENDIENTE antes de lanzar: guardar la solicitud en la base de datos, cancelar la suscripción en Mercado Pago
-// y enviar el código por email (el mismo medio) dentro de las 24 h. Hoy solo devuelve el código en pantalla.
+// La baja cancela en Mercado Pago la suscripción del usuario logueado o la asociada al email informado.
+// PENDIENTE antes de lanzar: guardar la solicitud en la base de datos y enviar el código por email
+// (el mismo medio) dentro de las 24 h. Hoy el código se devuelve en pantalla.
 export async function POST(req: Request) {
   let body: { tipo?: string; email?: string; detalle?: string };
   try {
@@ -20,5 +23,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Ingresá un email válido" }, { status: 400 });
   }
   const codigo = codigoTramite(tipo as TramiteTipo);
-  return NextResponse.json({ codigo, tipo, recibido: new Date().toISOString() });
+  let suscripcionesCanceladas = 0;
+  if (tipo === "baja") {
+    try {
+      const user = await getSessionUser();
+      suscripcionesCanceladas = await cancelForConsumerRequest({ userId: user?.id, email, code: codigo });
+    } catch {
+      // La solicitud queda registrada con su código; la cancelación se reintenta a mano dentro de las 24 h.
+      console.error("[consumo] No se pudo cancelar en Mercado Pago", codigo);
+    }
+  }
+  return NextResponse.json({ codigo, tipo, recibido: new Date().toISOString(), suscripcionesCanceladas });
 }

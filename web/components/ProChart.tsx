@@ -5,6 +5,7 @@
 // Motor: TradingView Lightweight Charts (Apache 2.0, requiere atribución: se
 // mantiene el logo que la librería muestra por defecto).
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AreaSeries,
@@ -25,22 +26,23 @@ import { atLeast, type Level } from "@/lib/level";
 import type { Candle } from "@/lib/market/types";
 import { price as fmtPrice, pct } from "@/lib/format";
 import {
-  IconBell, IconCursor, IconFib, IconHLine, IconMeasure, IconRect, IconTrash, IconTrend,
+  IconBell, IconCursor, IconFib, IconHLine, IconLock, IconMeasure, IconRect, IconTrash, IconTrend,
 } from "./icons";
 import { useStore } from "./store";
 import type { Drawing, DrawingPoint } from "@/lib/userdata";
+import { usePlan } from "./plan";
 
 type Tool = "cursor" | "trend" | "hline" | "rect" | "fib" | "measure";
 type Pt = DrawingPoint;
 export type { Drawing };
 
-const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; min: Level }[] = [
+const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; min: Level; premium?: boolean }[] = [
   { id: "cursor", label: "Mover y seleccionar", Icon: IconCursor, min: "principiante" },
   { id: "hline", label: "Línea horizontal (soporte o resistencia)", Icon: IconHLine, min: "principiante" },
   { id: "trend", label: "Línea de tendencia", Icon: IconTrend, min: "principiante" },
-  { id: "rect", label: "Rectángulo (zona de precio)", Icon: IconRect, min: "intermedio" },
-  { id: "measure", label: "Medir variación", Icon: IconMeasure, min: "intermedio" },
-  { id: "fib", label: "Retroceso de Fibonacci", Icon: IconFib, min: "experto" },
+  { id: "rect", label: "Rectángulo (zona de precio)", Icon: IconRect, min: "intermedio", premium: true },
+  { id: "measure", label: "Medir variación", Icon: IconMeasure, min: "intermedio", premium: true },
+  { id: "fib", label: "Retroceso de Fibonacci", Icon: IconFib, min: "experto", premium: true },
 ];
 
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
@@ -88,6 +90,8 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
 
   const [style, setStyle] = useState<"velas" | "linea">(level === "principiante" ? "linea" : "velas");
   const [tool, setTool] = useState<Tool>("cursor");
+  const { premium } = usePlan();
+  const router = useRouter();
   const [inds, setInds] = useState<Set<Indicator>>(
     () => new Set<Indicator>(level === "principiante" ? ["sma50"] : level === "intermedio" ? ["sma50", "vol", "rsi"] : ["sma20", "sma50", "sma200", "vol", "rsi"]),
   );
@@ -524,12 +528,20 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
       <div className="pc-body">
         {!compact && (
           <div className="pc-tools" role="toolbar" aria-label="Herramientas de dibujo" aria-orientation="vertical">
-            {tools.map(({ id, label, Icon }) => (
-              <button key={id} className="pc-tool" aria-pressed={tool === id} title={label} aria-label={label}
-                onClick={() => { pending.current = null; setTool(id); setSelected(null); }}>
-                <Icon />
-              </button>
-            ))}
+            {tools.map(({ id, label, Icon, premium: needsPremium }) => {
+              const locked = needsPremium && !premium;
+              return (
+                <button key={id} className={`pc-tool ${locked ? "locked" : ""}`} aria-pressed={tool === id}
+                  title={locked ? `${label} · Premium` : label} aria-label={locked ? `${label} (Premium)` : label}
+                  onClick={() => {
+                    if (locked) { router.push("/planes?f=advanced-drawing"); return; }
+                    pending.current = null; setTool(id); setSelected(null);
+                  }}>
+                  <Icon />
+                  {locked && <IconLock className="pc-tool-lock" aria-hidden />}
+                </button>
+              );
+            })}
             <span className="pc-tools-sep" />
             <button className="pc-tool" title="Borrar todos los dibujos" aria-label="Borrar todos los dibujos" disabled={!drawings.length}
               onClick={() => { save([]); setSelected(null); }}>

@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { LEVELS, type Level } from "@/lib/level";
 import { price, pct, tone } from "@/lib/format";
 import { useAllQuotes } from "./data";
-import { IconChart, IconCompare, IconHome, IconNews, IconSpark, IconWallet, Logo } from "./icons";
+import { IconChart, IconCompare, IconCrown, IconHome, IconNews, IconSpark, IconWallet, Logo } from "./icons";
+import { usePlan } from "./plan";
 import { AccountButton, SaveNudge } from "./Account";
 import { Onboarding } from "./Onboarding";
 import { SiteFooter } from "./SiteFooter";
@@ -46,6 +47,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { level, setLevel, ready, onboarded } = useStore();
   const { live } = useAllQuotes();
+  const { me } = usePlan();
+  const isPremium = me?.configured && me.entitlement.plan === "premium";
 
   return (
     <div className="shell">
@@ -71,6 +74,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+        <Link href={isPremium ? "/suscripcion" : "/planes"} className={`plan-card ${isPremium ? "is-premium" : ""}`}
+          aria-current={path.startsWith("/planes") || path.startsWith("/suscripcion") ? "page" : undefined}>
+          <IconCrown />
+          <span>
+            <b>{isPremium ? "Atlas Premium" : "Pasate a Premium"}</b>
+            <span className="nav-desc">{isPremium ? "Gestioná tu suscripción" : "IA avanzada, dibujo pro y más"}</span>
+          </span>
+        </Link>
         <div className="sidebar-foot">
           <SaveNudge />
           <div className="level-switch">

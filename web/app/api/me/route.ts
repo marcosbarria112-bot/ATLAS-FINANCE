@@ -3,6 +3,7 @@ import { readJson, withUser } from "@/lib/server/api";
 import { getPool } from "@/lib/server/db";
 import { deleteAccount, loadUserData, saveUserData } from "@/lib/server/repo";
 import { parseUserData } from "@/lib/userdata";
+import { cancelBeforeAccountDeletion } from "@/lib/billing/service";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +27,17 @@ export function PUT(req: Request) {
   });
 }
 
-/** Borra la cuenta y todos sus datos. */
+/** Borra la cuenta y todos sus datos. Antes cancela la suscripción Premium, si la hay. */
 export function DELETE() {
   return withUser(async (user, pool) => {
+    try {
+      await cancelBeforeAccountDeletion(user.id);
+    } catch {
+      return Response.json(
+        { error: "No pudimos cancelar tu suscripción en Mercado Pago. Probá de nuevo en un momento antes de borrar la cuenta." },
+        { status: 502 },
+      );
+    }
     await deleteAccount(pool, user.id);
     return Response.json({ ok: true });
   });
