@@ -55,8 +55,16 @@ export function useAllQuotes() {
 }
 
 export function useNews(symbols: string[]) {
-  const r = useFetch<{ items: NewsItem[] }>(`/api/news?symbols=${[...symbols].sort().join(",")}`);
-  return { items: r.data?.items ?? [], loading: r.loading };
+  const r = useFetch<{ items: NewsItem[]; live: boolean; attribution?: string }>(
+    `/api/news?symbols=${[...new Set(symbols)].sort().join(",")}`,
+  );
+  return {
+    items: r.data?.items ?? [],
+    live: r.data?.live ?? false,
+    attribution: r.data?.attribution,
+    error: r.error,
+    loading: r.loading,
+  };
 }
 
 export function useHistories(symbols: string[], range: Range) {
