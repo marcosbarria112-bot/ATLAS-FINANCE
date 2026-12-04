@@ -1,6 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { buildContext, localAnswer, systemPrompt, type AnalystRequest } from "@/lib/analyst";
 import { getProvider } from "@/lib/market";
+import { getSessionUser } from "@/lib/auth/session";
+import { isBillingConfigured } from "@/lib/billing/mercadopago";
+import { isPremium } from "@/lib/billing/service";
 
 export const runtime = "nodejs";
 
@@ -36,8 +39,11 @@ export async function POST(req: Request) {
     focus: body.focus,
   };
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return textStream(await localAnswer(request, provider), "local");
+  // La IA avanzada (Claude) es del plan Premium; el plan gratis usa el motor local.
+  // Sin cobro configurado (desarrollo) se mantiene el comportamiento anterior.
+  const premium = isBillingConfigured() ? await isPremium((await getSessionUser())?.id) : true;
+  if (!process.env.ANTHROPIC_API_KEY || !premium) {
+    return textStream(await localAnswer(request, provider), premium ? "local" : "local-free");
   }
 
   const client = new Anthropic();
