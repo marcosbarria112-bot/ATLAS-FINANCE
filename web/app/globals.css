@@ -390,3 +390,15 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 .typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (max-width: 860px) { .chat-input { bottom: 84px; } }
+
+/* Pie legal y páginas legales */
+.site-foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 12.5px; }
+.site-foot p { margin: 10px 0 0; max-width: 90ch; }
+.site-foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.site-foot-links a { color: var(--text-2); }
+.site-foot-links a:hover { color: var(--text); text-decoration: underline; }
+.site-foot-links .foot-key { color: var(--brass-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+.legal-doc { max-width: 78ch; }
+.legal-prose h2 { font-size: 17px; color: var(--text); margin: 26px 0 8px; }
+.legal-prose li { margin-bottom: 6px; }
+.legal-prose a { text-decoration: underline; }

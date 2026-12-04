@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Level } from "@/lib/level";
 import { useStore } from "./store";
@@ -69,6 +70,11 @@ export function Onboarding() {
         <button className="btn btn-ghost btn-sm" style={{ marginTop: 18 }} onClick={() => completeOnboarding("principiante")}>
           Omitir y empezar como principiante
         </button>
+        <p className="sub" style={{ marginTop: 14, fontSize: 12 }}>
+          Al continuar aceptás los <Link href="/legal/terminos" style={{ textDecoration: "underline" }}>Términos</Link> y la{" "}
+          <Link href="/legal/privacidad" style={{ textDecoration: "underline" }}>Política de privacidad</Link>. Atlas es una
+          herramienta educativa: no es asesoramiento financiero.
+        </p>
       </div>
     </div>
   );
