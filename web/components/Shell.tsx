@@ -6,6 +6,7 @@ import { LEVELS, type Level } from "@/lib/level";
 import { price, pct, tone } from "@/lib/format";
 import { useAllQuotes } from "./data";
 import { IconChart, IconCompare, IconHome, IconNews, IconSpark, IconWallet, Logo } from "./icons";
+import { AccountButton, SaveNudge } from "./Account";
 import { Onboarding } from "./Onboarding";
 import { useStore } from "./store";
 
@@ -67,6 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="sidebar-foot">
+          <SaveNudge />
           <div className="level-switch">
             <p>Tu nivel: la app ajusta lo que ves y cómo te lo explica.</p>
             <div className="seg" role="group" aria-label="Nivel de conocimiento">
@@ -86,6 +88,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="main">
         <header className="topbar">
           <Tape />
+          <div className="topbar-account">
+            <AccountButton />
+          </div>
         </header>
         <main className="content">{children}</main>
       </div>
