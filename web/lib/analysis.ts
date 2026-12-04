@@ -95,7 +95,7 @@ export function describeProfile(p: Profile, level: Level, asset?: Asset): string
       `En el último año ${p.ret1y >= 0 ? "ganó" : "perdió"} ${pct(Math.abs(p.ret1y)).replace("+", "")}. Su nivel de riesgo es **${riskLabel(p.vol)}**: ${
         riskLabel(p.vol) === "bajo" || riskLabel(p.vol) === "moderado"
           ? "sus subas y bajas suelen ser tranquilas."
-          : "puede tener días de subas y bajas fuertes, así que conviene invertir solo una parte de tus ahorros."
+          : "puede tener días de subas y bajas fuertes, así que pensá cuánto de tus ahorros podrías exponer a esos movimientos."
       }`,
       `En su peor momento del año llegó a caer ${pct(Math.abs(p.maxDD)).replace("+", "")} desde su máximo. Preguntate si podrías aguantar una caída así sin vender.`,
     ].join("\n\n");

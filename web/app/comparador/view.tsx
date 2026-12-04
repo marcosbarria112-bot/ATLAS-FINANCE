@@ -104,7 +104,7 @@ export function CompareView() {
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
           <div className="panel ask">
-            <div className="panel-head"><h2 className="h2">Veredicto</h2></div>
+            <div className="panel-head"><h2 className="h2">Lectura de la comparación</h2></div>
             <div className="prose">{cmp ? <Markdown text={describeComparison(cmp, level)} /> : <div className="skeleton" style={{ height: 120 }} />}</div>
           </div>
         </div>
