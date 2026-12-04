@@ -1,3 +1,6 @@
-streamlit
-pandas
-plotly
+streamlit==1.68.0
+pandas==3.1.2
+plotly==7.2.0
+SQLAlchemy==2.1.9
+Authlib==1.9.11
+psycopg[binary]==3.3.9
