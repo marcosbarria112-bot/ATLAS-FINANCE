@@ -27,10 +27,12 @@ import { price as fmtPrice, pct } from "@/lib/format";
 import {
   IconBell, IconCursor, IconFib, IconHLine, IconMeasure, IconRect, IconTrash, IconTrend,
 } from "./icons";
+import { useStore } from "./store";
+import type { Drawing, DrawingPoint } from "@/lib/userdata";
 
 type Tool = "cursor" | "trend" | "hline" | "rect" | "fib" | "measure";
-interface Pt { t: string; p: number }
-export interface Drawing { id: string; kind: Exclude<Tool, "cursor">; a: Pt; b?: Pt; alert?: boolean }
+type Pt = DrawingPoint;
+export type { Drawing };
 
 const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; min: Level }[] = [
   { id: "cursor", label: "Mover y seleccionar", Icon: IconCursor, min: "principiante" },
@@ -53,10 +55,6 @@ const IND_META: Record<Indicator, { label: string; color: string; min: Level }> 
   vol: { label: "Volumen", color: COLORS.muted, min: "intermedio" },
   rsi: { label: "RSI 14", color: COLORS.brass, min: "intermedio" },
 };
-
-function storageKey(symbol: string) {
-  return `atlas:drawings:${symbol}`;
-}
 
 function addBusinessDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
@@ -110,19 +108,22 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     setInds(new Set<Indicator>(level === "principiante" ? ["sma50"] : level === "intermedio" ? ["sma50", "vol", "rsi"] : ["sma20", "sma50", "sma200", "vol", "rsi"]));
   }, [level]);
 
-  // Dibujos persistidos por símbolo.
+  // Dibujos persistidos por símbolo: en la cuenta del usuario o, como invitado, en el navegador.
+  const { loadDrawings, saveDrawings, mode } = useStore();
   useEffect(() => {
-    try {
-      setDrawings(JSON.parse(localStorage.getItem(storageKey(symbol)) ?? "[]"));
-    } catch {
-      setDrawings([]);
-    }
+    let alive = true;
+    setDrawings([]);
     setSelected(null);
-  }, [symbol]);
+    if (mode === "loading") return;
+    loadDrawings(symbol).then((d) => alive && setDrawings(Array.isArray(d) ? d : []));
+    return () => {
+      alive = false;
+    };
+  }, [symbol, mode, loadDrawings]);
   const save = useCallback((next: Drawing[]) => {
     setDrawings(next);
-    localStorage.setItem(storageKey(symbol), JSON.stringify(next));
-  }, [symbol]);
+    saveDrawings(symbol, next);
+  }, [symbol, saveDrawings]);
 
   const index = useMemo(() => new Map(candles.map((c, i) => [c.time, i])), [candles]);
 
