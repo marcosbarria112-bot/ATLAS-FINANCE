@@ -3,7 +3,7 @@
 // Nunca debe presentarse como cotización real.
 
 import { ASSETS, getAsset } from "../catalog";
-import type { Candle, MarketProvider, NewsItem, Quote, Range } from "./types";
+import type { Candle, MarketProvider, NewsItem, NewsProvider, Quote, Range } from "./types";
 import { RANGE_DAYS } from "./types";
 
 const TOTAL_DAYS = 520;
@@ -129,10 +129,11 @@ const TEMPLATES: Array<Omit<NewsItem, "id" | "publishedAt" | "sample" | "source"
   { title: "Ejemplo: Microsoft y Apple anuncian nuevas funciones de IA", summary: "Las novedades de producto pueden cambiar las expectativas de crecimiento.", symbols: ["MSFT", "AAPL"], topics: ["Tecnología", "IA"], impact: "bajo", tone: "positivo", hoursAgo: 44 },
 ];
 
-export const demoProvider: MarketProvider = {
+export const demoProvider: MarketProvider & NewsProvider = {
   id: "demo",
   label: "Datos de demostración",
   live: false,
+  delayMinutes: null,
   async history(symbol: string, range: Range) {
     return simulate(symbol.toUpperCase()).slice(-RANGE_DAYS[range]);
   },

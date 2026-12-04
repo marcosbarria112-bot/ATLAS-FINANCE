@@ -13,6 +13,7 @@ Atlas es una herramienta para mirar números durante mucho tiempo y tomar decisi
 | Suba | `#3cc68a` | `#0b7a4c` | Verde = ganancia. Reservado **solo** para resultados positivos. |
 | Baja | `#f0616d` | `#d02f3f` | Rojo coral, algo desaturado: comunica pérdida sin el tono de alarma de un rojo puro, que empuja a decisiones por pánico. |
 | Aviso | `#e5b045` | `#8a5c00` | Ámbar para "impacto alto" y datos de demostración. |
+| Peligro | `#f0616d` | `#d02f3f` | Solo para acciones destructivas (borrar cuenta, dar de baja). No cambia con el modo daltonismo y siempre va con texto. |
 | Series | índigo, naranja, cian, lavanda, amarillo | | Medias móviles, comparador y reparto de cartera. Ninguna serie usa verde ni rojo. |
 
 ### Reglas

@@ -5,6 +5,7 @@
 // Motor: TradingView Lightweight Charts (Apache 2.0, requiere atribución: se
 // mantiene el logo que la librería muestra por defecto).
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AreaSeries,
@@ -26,20 +27,23 @@ import type { Candle } from "@/lib/market/types";
 import { price as fmtPrice, pct } from "@/lib/format";
 import { alpha, readChartTheme, useChartTheme, type ChartTheme } from "./prefs";
 import {
-  IconBell, IconCursor, IconFib, IconHLine, IconMeasure, IconRect, IconTrash, IconTrend,
+  IconBell, IconCursor, IconFib, IconHLine, IconLock, IconMeasure, IconRect, IconTrash, IconTrend,
 } from "./icons";
+import { useStore } from "./store";
+import type { Drawing, DrawingPoint } from "@/lib/userdata";
+import { usePlan } from "./plan";
 
 type Tool = "cursor" | "trend" | "hline" | "rect" | "fib" | "measure";
-interface Pt { t: string; p: number }
-export interface Drawing { id: string; kind: Exclude<Tool, "cursor">; a: Pt; b?: Pt; alert?: boolean }
+type Pt = DrawingPoint;
+export type { Drawing };
 
-const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; min: Level }[] = [
+const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>) => React.ReactElement; min: Level; premium?: boolean }[] = [
   { id: "cursor", label: "Mover y seleccionar", Icon: IconCursor, min: "principiante" },
   { id: "hline", label: "Línea horizontal (soporte o resistencia)", Icon: IconHLine, min: "principiante" },
   { id: "trend", label: "Línea de tendencia", Icon: IconTrend, min: "principiante" },
-  { id: "rect", label: "Rectángulo (zona de precio)", Icon: IconRect, min: "intermedio" },
-  { id: "measure", label: "Medir variación", Icon: IconMeasure, min: "intermedio" },
-  { id: "fib", label: "Retroceso de Fibonacci", Icon: IconFib, min: "experto" },
+  { id: "rect", label: "Rectángulo (zona de precio)", Icon: IconRect, min: "intermedio", premium: true },
+  { id: "measure", label: "Medir variación", Icon: IconMeasure, min: "intermedio", premium: true },
+  { id: "fib", label: "Retroceso de Fibonacci", Icon: IconFib, min: "experto", premium: true },
 ];
 
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
@@ -55,10 +59,6 @@ const IND_META: Record<Indicator, { label: string; color: string; min: Level }> 
   vol: { label: "Volumen", color: COLORS.muted, min: "intermedio" },
   rsi: { label: "RSI 14", color: COLORS.brass, min: "intermedio" },
 };
-
-function storageKey(symbol: string) {
-  return `atlas:drawings:${symbol}`;
-}
 
 function addBusinessDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
@@ -92,6 +92,8 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
 
   const [style, setStyle] = useState<"velas" | "linea">(level === "principiante" ? "linea" : "velas");
   const [tool, setTool] = useState<Tool>("cursor");
+  const { premium } = usePlan();
+  const router = useRouter();
   const [inds, setInds] = useState<Set<Indicator>>(
     () => new Set<Indicator>(level === "principiante" ? ["sma50"] : level === "intermedio" ? ["sma50", "vol", "rsi"] : ["sma20", "sma50", "sma200", "vol", "rsi"]),
   );
@@ -112,19 +114,22 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     setInds(new Set<Indicator>(level === "principiante" ? ["sma50"] : level === "intermedio" ? ["sma50", "vol", "rsi"] : ["sma20", "sma50", "sma200", "vol", "rsi"]));
   }, [level]);
 
-  // Dibujos persistidos por símbolo.
+  // Dibujos persistidos por símbolo: en la cuenta del usuario o, como invitado, en el navegador.
+  const { loadDrawings, saveDrawings, mode } = useStore();
   useEffect(() => {
-    try {
-      setDrawings(JSON.parse(localStorage.getItem(storageKey(symbol)) ?? "[]"));
-    } catch {
-      setDrawings([]);
-    }
+    let alive = true;
+    setDrawings([]);
     setSelected(null);
-  }, [symbol]);
+    if (mode === "loading") return;
+    loadDrawings(symbol).then((d) => alive && setDrawings(Array.isArray(d) ? d : []));
+    return () => {
+      alive = false;
+    };
+  }, [symbol, mode, loadDrawings]);
   const save = useCallback((next: Drawing[]) => {
     setDrawings(next);
-    localStorage.setItem(storageKey(symbol), JSON.stringify(next));
-  }, [symbol]);
+    saveDrawings(symbol, next);
+  }, [symbol, saveDrawings]);
 
   const index = useMemo(() => new Map(candles.map((c, i) => [c.time, i])), [candles]);
 
@@ -536,12 +541,20 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
       <div className="pc-body">
         {!compact && (
           <div className="pc-tools" role="toolbar" aria-label="Herramientas de dibujo" aria-orientation="vertical">
-            {tools.map(({ id, label, Icon }) => (
-              <button key={id} className="pc-tool" aria-pressed={tool === id} title={label} aria-label={label}
-                onClick={() => { pending.current = null; setTool(id); setSelected(null); }}>
-                <Icon />
-              </button>
-            ))}
+            {tools.map(({ id, label, Icon, premium: needsPremium }) => {
+              const locked = needsPremium && !premium;
+              return (
+                <button key={id} className={`pc-tool ${locked ? "locked" : ""}`} aria-pressed={tool === id}
+                  title={locked ? `${label} · Premium` : label} aria-label={locked ? `${label} (Premium)` : label}
+                  onClick={() => {
+                    if (locked) { router.push("/planes?f=advanced-drawing"); return; }
+                    pending.current = null; setTool(id); setSelected(null);
+                  }}>
+                  <Icon />
+                  {locked && <IconLock className="pc-tool-lock" aria-hidden />}
+                </button>
+              );
+            })}
             <span className="pc-tools-sep" />
             <button className="pc-tool" title="Borrar todos los dibujos" aria-label="Borrar todos los dibujos" disabled={!drawings.length}
               onClick={() => { save([]); setSelected(null); }}>

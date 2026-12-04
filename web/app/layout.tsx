@@ -3,6 +3,7 @@ import "@fontsource-variable/hanken-grotesk";
 import "@fontsource/instrument-serif/400.css";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
+import { PlanProvider } from "@/components/plan";
 import { StoreProvider } from "@/components/store";
 
 export const metadata: Metadata = {
@@ -18,7 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es-AR" data-theme="oscuro" data-palette="clasica" suppressHydrationWarning>
       <body>
         <StoreProvider>
-          <Shell>{children}</Shell>
+          <PlanProvider>
+            <Shell>{children}</Shell>
+          </PlanProvider>
         </StoreProvider>
       </body>
     </html>

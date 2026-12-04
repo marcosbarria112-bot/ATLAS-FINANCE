@@ -8,8 +8,11 @@ import { LEVELS, type Level } from "@/lib/level";
 import { money, price, pct, tone } from "@/lib/format";
 import { AssetPicker } from "./AssetPicker";
 import { useAllQuotes } from "./data";
-import { IconChart, IconCompare, IconHome, IconNews, IconSliders, IconSpark, IconWallet, Logo } from "./icons";
+import { AccountButton, SaveNudge } from "./Account";
+import { IconChart, IconCompare, IconCrown, IconHome, IconNews, IconSliders, IconSpark, IconWallet, Logo } from "./icons";
 import { Onboarding } from "./Onboarding";
+import { usePlan } from "./plan";
+import { SiteFooter } from "./SiteFooter";
 import { PREFS_SCRIPT, PrefsProvider, usePrefs } from "./prefs";
 import { useStore } from "./store";
 
@@ -21,6 +24,9 @@ const NAV = [
   { href: "/noticias", label: "Noticias", short: "Noticias", Icon: IconNews },
   { href: "/analista", label: "Analista IA", short: "Analista", Icon: IconSpark },
 ];
+
+// Trámites y textos legales: accesibles sin pasos previos (Disposición 954/2025).
+const NO_ONBOARDING = ["/baja", "/arrepentimiento", "/legal"];
 
 function Tape() {
   const { quotes } = useAllQuotes();
@@ -73,6 +79,7 @@ function PrefsMenu({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => 
       </button>
       {open && (
         <div className="menu" role="dialog" aria-label="Preferencias">
+          <SaveNudge />
           <div className="menu-group">
             <span className="menu-label">Tu nivel</span>
             <LevelSwitch className="seg-block" />
@@ -147,6 +154,8 @@ function Frame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { ready, onboarded } = useStore();
   const [menu, setMenu] = useState(false);
+  const { me } = usePlan();
+  const isPremium = me?.configured && me.entitlement.plan === "premium";
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
@@ -165,15 +174,25 @@ function Frame({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="appbar-search">
-          <AssetPicker onChange={(s) => router.push(`/graficos?s=${s}`)} label="Buscar acción, CEDEAR, bono…" />
+          <AssetPicker onChange={(s) => router.push(`/graficos?s=${s}`)} label="Buscar acción, bono, CEDEAR…" />
         </div>
         <div className="appbar-end">
           <LevelSwitch className="seg-level" />
+          <Link href={isPremium ? "/suscripcion" : "/planes"} className={`plan-link ${isPremium ? "is-premium" : ""}`}
+            aria-current={path.startsWith("/planes") || path.startsWith("/suscripcion") ? "page" : undefined}
+            title={isPremium ? "Gestioná tu suscripción" : "IA avanzada, dibujo pro y más"}>
+            <IconCrown />
+            <span>{isPremium ? "Premium" : "Pasate a Premium"}</span>
+          </Link>
           <PrefsMenu open={menu} setOpen={setMenu} />
+          <div className="topbar-account"><AccountButton /></div>
         </div>
       </header>
       <Tape />
-      <main className="content">{children}</main>
+      <main className="content">
+        {children}
+        <SiteFooter />
+      </main>
       <StatusBar onLevel={() => setMenu(true)} />
       <nav className="tabbar" aria-label="Secciones">
         {NAV.map(({ href, short, Icon }) => (
@@ -183,7 +202,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           </Link>
         ))}
       </nav>
-      {ready && !onboarded && <Onboarding />}
+      {ready && !onboarded && !NO_ONBOARDING.some((p) => path.startsWith(p)) && <Onboarding />}
     </div>
   );
 }

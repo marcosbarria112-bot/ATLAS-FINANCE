@@ -11,6 +11,7 @@ import { useHistories, useQuotes } from "@/components/data";
 import { Donut } from "@/components/Donut";
 import { IconPlus, IconTrash } from "@/components/icons";
 import { Legal } from "@/components/Legal";
+import { FREE_LIMITS, PremiumLock, usePlan } from "@/components/plan";
 import { useStore } from "@/components/store";
 import { Term } from "@/components/Term";
 
@@ -101,6 +102,8 @@ function Correlations({ symbols }: { symbols: string[] }) {
 
 export default function Portfolio() {
   const { holdings, fx, setFx, level, removeHolding, updateHolding } = useStore();
+  const { premium } = usePlan();
+  const atLimit = !premium && holdings.length >= FREE_LIMITS.holdings;
   const { quotes } = useQuotes(holdings.map((h) => h.symbol));
   const s = useMemo(() => summarize(holdings, quotes, fx), [holdings, quotes, fx]);
   const [adding, setAdding] = useState(false);
@@ -129,7 +132,11 @@ export default function Portfolio() {
         </div>
       </div>
 
-      {adding && <div style={{ marginBottom: 20 }}><AddForm onDone={() => setAdding(false)} /></div>}
+      {adding && (
+        <div style={{ marginBottom: 20 }}>
+          {atLimit ? <PremiumLock feature="unlimited-holdings" /> : <AddForm onDone={() => setAdding(false)} />}
+        </div>
+      )}
 
       <div className="stats">
         <div><span className="sub">Valor actual</span><b className="serif-num">{money(s.valueArs, "ARS", 0)}</b><span className="sub">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span></div>
@@ -232,7 +239,7 @@ export default function Portfolio() {
             {level === "experto" && s.positions.length > 1 && (
               <div className="panel">
                 <div className="panel-head"><h2 className="h2">Correlaciones (1 año)</h2></div>
-                <Correlations symbols={s.positions.slice(0, 6).map((p) => p.symbol)} />
+                {premium ? <Correlations symbols={s.positions.slice(0, 6).map((p) => p.symbol)} /> : <PremiumLock feature="correlations" compact />}
               </div>
             )}
           </div>
