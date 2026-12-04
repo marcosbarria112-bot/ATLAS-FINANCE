@@ -1,6 +1,6 @@
-// Íconos de trazo propios (24x24, stroke 1.6) para mantener un lenguaje visual único.
+// Íconos de trazo propios (24x24, stroke 1.7) para mantener un lenguaje visual único.
 type P = React.SVGProps<SVGSVGElement>;
-const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export const IconHome = (p: P) => (<svg {...base} {...p}><path d="M4 11.5 12 5l8 6.5" /><path d="M6 10v9h12v-9" /><path d="M10 19v-5h4v5" /></svg>);
 export const IconChart = (p: P) => (<svg {...base} {...p}><path d="M4 19h16" /><path d="M7 15V9" /><path d="M7 7v1" /><path d="M12 16V6" /><path d="M17 14v-4" /><path d="M17 8V7" /></svg>);
@@ -14,6 +14,9 @@ export const IconTrash = (p: P) => (<svg {...base} {...p}><path d="M5 7h14" /><p
 export const IconStar = ({ filled, ...p }: P & { filled?: boolean }) => (<svg {...base} {...p} fill={filled ? "currentColor" : "none"}><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" /></svg>);
 export const IconSend = (p: P) => (<svg {...base} {...p}><path d="M5 12h13" /><path d="m13 6 6 6-6 6" /></svg>);
 export const IconSearch = (p: P) => (<svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>);
+export const IconSliders = (p: P) => (<svg {...base} {...p}><path d="M5 7h9M18 7h1M5 17h3M12 17h7" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>);
+export const IconArrowUp = (p: P) => (<svg {...base} {...p} strokeWidth={2}><path d="M12 18V6M7 11l5-5 5 5" /></svg>);
+export const IconArrowDown = (p: P) => (<svg {...base} {...p} strokeWidth={2}><path d="M12 6v12M7 13l5 5 5-5" /></svg>);
 // Herramientas de dibujo
 export const IconCursor = (p: P) => (<svg {...base} {...p}><path d="m6 4 12 7-5.5 1.5L10 18z" /></svg>);
 export const IconTrend = (p: P) => (<svg {...base} {...p}><path d="M5 18 19 6" /><circle cx="5" cy="18" r="1.6" /><circle cx="19" cy="6" r="1.6" /></svg>);
@@ -26,13 +29,12 @@ export const IconText = (p: P) => (<svg {...base} {...p}><path d="M6 6h12M12 6v1
 export const IconBell = (p: P) => (<svg {...base} {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>);
 
 export function Logo({ className }: { className?: string }) {
-  // Meridianos y una ruta ascendente: un globo de atlas que también es un gráfico.
+  // Un cuadrado índigo con una ruta ascendente que termina en un punto de llegada.
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <circle cx="16" cy="16" r="13.5" fill="none" stroke="#c8a96a" strokeWidth="1.4" />
-      <ellipse cx="16" cy="16" rx="6" ry="13.5" fill="none" stroke="#c8a96a" strokeWidth="1" opacity="0.55" />
-      <path d="M2.8 16h26.4" stroke="#c8a96a" strokeWidth="1" opacity="0.55" />
-      <path d="M6 21.5 12 17l4.5 2.5L26 9.5" fill="none" stroke="#e9eef4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent-bg)" />
+      <path d="M7.5 21.5 12.5 15l4 3.5 6-8.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="23.5" cy="9.5" r="2.2" fill="#fff" />
     </svg>
   );
 }

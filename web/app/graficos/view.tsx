@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { describeProfile, profile, riskLabel } from "@/lib/analysis";
 import { benchmarkFor, getAsset, TYPE_EXPLAIN, TYPE_LABEL } from "@/lib/catalog";
 import { pct, price, tone } from "@/lib/format";
 import type { Range } from "@/lib/market/types";
-import { AssetPicker } from "@/components/AssetPicker";
 import { useHistory } from "@/components/data";
 import { IconStar } from "@/components/icons";
 import { Legal } from "@/components/Legal";
@@ -20,7 +19,6 @@ const RANGES: Range[] = ["1M", "3M", "6M", "1A", "2A"];
 
 export function ChartsView() {
   const params = useSearchParams();
-  const router = useRouter();
   const symbol = (params.get("s") ?? "GGAL").toUpperCase();
   const asset = getAsset(symbol) ?? getAsset("GGAL")!;
   const [range, setRange] = useState<Range>("2A");
@@ -40,30 +38,39 @@ export function ChartsView() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="sub" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-            <span className="tag">{TYPE_LABEL[asset.type]}</span>
-            <span>{asset.market} · {asset.sector} · {asset.currency}</span>
+      <section className="quote-head" aria-label="Cotización">
+        <div className="quote-id">
+          <span className="sym-badge">{asset.symbol.slice(0, 4)}</span>
+          <div style={{ minWidth: 0 }}>
+            <h1>{asset.name}</h1>
+            <div className="sub">{asset.symbol} · {TYPE_LABEL[asset.type]} · {asset.market} · {asset.currency}</div>
           </div>
-          <h1 className="page-title">{asset.name}</h1>
-          <div style={{ display: "flex", gap: 16, alignItems: "baseline", marginTop: 10 }}>
-            <span className="serif-num" style={{ fontSize: 38 }}>{last ? price(last.close) : "—"}</span>
-            <span className={tone(dayChg)} style={{ fontWeight: 600 }}>{pct(dayChg)} hoy</span>
-          </div>
-          {level === "principiante" && <p className="page-lead">{TYPE_EXPLAIN[asset.type]}</p>}
         </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <AssetPicker value={asset.symbol} onChange={(s) => router.push(`/graficos?s=${s}`)} label="Buscar acción, CEDEAR, bono…" />
+        <div className="quote-price">
+          <span className="serif-num">{last ? price(last.close) : "—"}</span>
+          <span className={tone(dayChg)} style={{ fontWeight: 700 }}>{dayChg >= 0 ? "▲" : "▼"} {pct(dayChg)}</span>
+        </div>
+        {last && (
+          <dl className="quote-stats">
+            <div><dt>Apertura</dt><dd>{price(last.open)}</dd></div>
+            <div><dt>Máximo</dt><dd>{price(last.high)}</dd></div>
+            <div><dt>Mínimo</dt><dd>{price(last.low)}</dd></div>
+            {p && <div><dt>1 año</dt><dd className={tone(p.ret1y)}>{pct(p.ret1y * 100)}</dd></div>}
+            {p && <div><dt>Sector</dt><dd>{asset.sector}</dd></div>}
+          </dl>
+        )}
+        <div className="quote-actions">
           <button className="btn" aria-pressed={watched} onClick={() => toggleWatch(asset.symbol)}>
-            <IconStar filled={watched} width={16} height={16} style={{ color: "var(--brass)" }} />
+            <IconStar filled={watched} width={15} height={15} style={{ color: "var(--accent)" }} />
             {watched ? "Siguiendo" : "Seguir"}
           </button>
+          <Link className="btn btn-primary" href={`/comparador?a=${asset.symbol}&b=${benchmarkFor(asset)}`}>Comparar</Link>
         </div>
-      </div>
+      </section>
+      {level === "principiante" && <p className="page-lead" style={{ margin: "0 0 12px" }}>{TYPE_EXPLAIN[asset.type]}</p>}
 
       <div className="grid g-chart">
-        <div className="panel" style={{ paddingBottom: 18 }}>
+        <div className="panel">
           <div className="panel-head">
             <div className="chips" role="group" aria-label="Período">
               {RANGES.map((r) => (
@@ -76,9 +83,9 @@ export function ChartsView() {
           </div>
           {error && <p className="down">No pudimos cargar el gráfico: {error}</p>}
           {candles ? (
-            <ProChart symbol={asset.symbol} candles={candles} level={level} height={540} />
+            <ProChart symbol={asset.symbol} candles={candles} level={level} height={560} />
           ) : (
-            <div className="skeleton" style={{ height: 560 }} />
+            <div className="skeleton" style={{ height: 600 }} />
           )}
         </div>
 

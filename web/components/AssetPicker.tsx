@@ -28,14 +28,14 @@ export function AssetPicker({ value, onChange, label = "Buscar activo", exclude 
   const current = value ? getAsset(value) : undefined;
 
   return (
-    <div ref={box} style={{ position: "relative", minWidth: 240 }}>
+    <div ref={box} style={{ position: "relative", minWidth: 200 }}>
       <label className="visually-hidden" htmlFor={id}>{label}</label>
       <div style={{ position: "relative" }}>
-        <IconSearch style={{ position: "absolute", left: 12, top: 11, width: 18, height: 18, color: "var(--muted)" }} />
+        <IconSearch style={{ position: "absolute", left: 11, top: 9, width: 16, height: 16, color: "var(--muted)", pointerEvents: "none" }} />
         <input
           id={id}
           className="input"
-          style={{ paddingLeft: 38 }}
+          style={{ paddingLeft: 34 }}
           placeholder={current ? `${current.symbol} · ${current.name}` : label}
           value={q}
           role="combobox"
@@ -58,14 +58,14 @@ export function AssetPicker({ value, onChange, label = "Buscar activo", exclude 
       </div>
       {open && results.length > 0 && (
         <ul id={`${id}-list`} role="listbox" style={{
-          position: "absolute", zIndex: 30, top: 46, left: 0, right: 0, margin: 0, padding: 6, listStyle: "none",
-          background: "var(--ink-800)", border: "1px solid var(--line)", borderRadius: 12, boxShadow: "0 24px 50px -16px rgba(0,0,0,.6)",
+          position: "absolute", zIndex: 70, top: 40, left: 0, right: 0, margin: 0, padding: 6, listStyle: "none",
+          background: "var(--surface)", border: "1px solid var(--border-strong)", borderRadius: 8, boxShadow: "var(--shadow-pop)", minWidth: 300,
         }}>
           {results.map((a, i) => (
             <li key={a.symbol} role="option" aria-selected={i === active}
               onMouseDown={(e) => { e.preventDefault(); choose(a.symbol); }}
               onMouseEnter={() => setActive(i)}
-              style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 10px", borderRadius: 8, cursor: "pointer", background: i === active ? "var(--ink-700)" : "transparent" }}>
+              style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "7px 10px", borderRadius: 6, cursor: "pointer", background: i === active ? "var(--surface-3)" : "transparent" }}>
               <span><b>{a.symbol}</b> <span className="sub">{a.name}</span></span>
               <span className="sub">{TYPE_LABEL[a.type]}</span>
             </li>

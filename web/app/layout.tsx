@@ -11,11 +11,11 @@ export const metadata: Metadata = {
     "Tu cartera de acciones, CEDEARs, bonos e índices, gráficos profesionales, noticias que te afectan y un analista con IA que se adapta a tu nivel.",
 };
 
-export const viewport: Viewport = { themeColor: "#0c1524" };
+export const viewport: Viewport = { themeColor: "#151922" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR">
+    <html lang="es-AR" data-theme="oscuro" data-palette="clasica" suppressHydrationWarning>
       <body>
         <StoreProvider>
           <Shell>{children}</Shell>

@@ -22,8 +22,9 @@ export function EquityCurve({ points, height = 180 }: { points: { time: string; 
   }, [points, height]);
 
   if (!geo) return <div className="skeleton" style={{ height }} />;
-  const up = points[points.length - 1].value >= points[0].value;
-  const stroke = up ? "var(--brass)" : "var(--down)";
+  // Línea neutra (índigo) aunque baje: el resultado ya se muestra con color y signo en las cifras,
+  // y una gran área roja empuja a decisiones por pánico.
+  const stroke = "var(--accent)";
   const h = hover !== null ? geo.xy[hover] : null;
 
   return (
@@ -51,10 +52,10 @@ export function EquityCurve({ points, height = 180 }: { points: { time: string; 
         </defs>
         <path d={geo.area} fill="url(#eq-fill)" />
         <path d={geo.line} fill="none" stroke={stroke} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        {h && <line x1={h[0]} x2={h[0]} y1={0} y2={height} stroke="rgba(233,238,244,0.25)" vectorEffect="non-scaling-stroke" />}
+        {h && <line x1={h[0]} x2={h[0]} y1={0} y2={height} stroke="var(--border-strong)" vectorEffect="non-scaling-stroke" />}
       </svg>
       {h && hover !== null && (
-        <div style={{ position: "absolute", top: -6, left: `${(h[0] / W) * 100}%`, transform: "translate(-50%,-100%)", background: "var(--ink-700)", border: "1px solid var(--line)", borderRadius: 8, padding: "5px 9px", fontSize: 12.5, whiteSpace: "nowrap", pointerEvents: "none" }}>
+        <div style={{ position: "absolute", top: -6, left: `${(h[0] / W) * 100}%`, transform: "translate(-50%,-100%)", background: "var(--surface-2)", border: "1px solid var(--border-strong)", borderRadius: 6, padding: "5px 9px", fontSize: 12.5, whiteSpace: "nowrap", pointerEvents: "none" }}>
           <b>{money(points[hover].value)}</b>{" "}
           <span className="sub">{new Date(`${points[hover].time}T12:00:00Z`).toLocaleDateString("es-AR", { day: "numeric", month: "short" })}</span>
         </div>

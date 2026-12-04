@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { getAsset, TYPE_LABEL } from "@/lib/catalog";
 import { money, pct, price, tone } from "@/lib/format";
 import { rankNews } from "@/lib/news";
@@ -21,6 +21,7 @@ function greeting() {
 
 export default function Home() {
   const { holdings, fx, level, watchlist } = useStore();
+  const [moverTab, setMoverTab] = useState<"suben" | "bajan">("suben");
   const symbols = holdings.map((h) => h.symbol);
   const { quotes } = useQuotes(symbols);
   const all = useAllQuotes();
@@ -35,8 +36,8 @@ export default function Home() {
   const ret6m = curve.length > 1 ? curve[curve.length - 1].value / curve[0].value - 1 : NaN;
 
   const movers = [...all.quotes].filter((q) => getAsset(q.symbol)?.type !== "indice").sort((a, b) => b.changePct - a.changePct);
-  const best = movers.slice(0, 3);
-  const worst = movers.slice(-3).reverse();
+  const best = movers.slice(0, 5);
+  const worst = movers.slice(-5).reverse();
   const topMover = [...s.positions].sort((a, b) => Math.abs(b.dayChangePct) - Math.abs(a.dayChangePct))[0];
 
   const insight =
@@ -48,38 +49,52 @@ export default function Home() {
           ? `Variación diaria ${pct((s.dayChangeArs / (s.valueArs - s.dayChangeArs)) * 100)}. Mayor movimiento: ${topMover?.symbol} ${pct(topMover?.dayChangePct ?? 0)}. Exposición al dólar ${pct(s.usdExposure * 100, 0, false)}; mayor posición ${pct(s.topWeight * 100, 0, false)} del total.`
           : `Δd ${pct((s.dayChangeArs / (s.valueArs - s.dayChangeArs)) * 100)} · 6M ${pct(ret6m * 100)} · USD ${pct(s.usdExposure * 100, 0, false)} · HHI ${s.concentration.toFixed(2).replace(".", ",")} · máx. peso ${topMover ? s.positions[0].symbol : "—"} ${pct(s.topWeight * 100, 0, false)}`;
 
+  const breadth = movers.reduce((a, q) => (q.changePct > 0 ? { ...a, up: a.up + 1 } : q.changePct < 0 ? { ...a, down: a.down + 1 } : { ...a, flat: a.flat + 1 }), { up: 0, down: 0, flat: 0 });
+  const dayPct = s.valueArs ? (s.dayChangeArs / (s.valueArs - s.dayChangeArs)) * 100 : 0;
+  const list = moverTab === "suben" ? best : worst;
+
   return (
     <>
-      <section className="hero">
-        <div className="hero-top">
-          <div>
-            <p className="hero-greet">{greeting()}. Tu patrimonio invertido</p>
-            <div className="hero-value serif-num">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</div>
-            <div className="hero-meta">
-              <span className={tone(s.dayChangeArs)}>
-                {s.dayChangeArs >= 0 ? "+" : "−"}{money(Math.abs(s.dayChangeArs), "ARS", 0).replace("$ ", "$")} hoy
-              </span>
-              <span>
-                <Term k="rendimiento">Resultado total</Term>{" "}
-                <b className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</b>
-              </span>
-              {level !== "principiante" && Number.isFinite(ret6m) && (
-                <span>6 meses <b className={tone(ret6m)}>{pct(ret6m * 100)}</b></span>
-              )}
-              <span>≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
-            </div>
-          </div>
-          <div className="hero-actions">
-            <Link href="/cartera" className="btn">Ver cartera</Link>
-            <Link href="/analista" className="btn btn-primary">Preguntarle al analista</Link>
-          </div>
+      <h1 className="visually-hidden">Inicio</h1>
+      <section className="overview" aria-label="Resumen de tu cartera">
+        <div className="ov-main">
+          <span className="sub">{greeting()}. Tu patrimonio invertido</span>
+          <span className="ov-value serif-num">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</span>
+          <span className="sub">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
         </div>
-        <EquityCurve points={curve} height={170} />
-        <p className="hero-insight">{insight}</p>
+        <dl className="ov-stats">
+          <div>
+            <dt>Hoy</dt>
+            <dd className={tone(s.dayChangeArs)}>
+              {s.dayChangeArs >= 0 ? "+" : "−"}{money(Math.abs(s.dayChangeArs), "ARS", 0)} <span style={{ fontWeight: 600, fontSize: 13 }}>{pct(dayPct)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt><Term k="rendimiento">Resultado total</Term></dt>
+            <dd className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</dd>
+          </div>
+          {level !== "principiante" && Number.isFinite(ret6m) && (
+            <div><dt>6 meses</dt><dd className={tone(ret6m)}>{pct(ret6m * 100)}</dd></div>
+          )}
+          <div><dt>Atado al dólar</dt><dd>{pct(s.usdExposure * 100, 0, false)}</dd></div>
+          <div><dt><Term k="diversificacion">Diversificación</Term></dt><dd><span className={`tag tag-${div.tone}`}>{div.label}</span></dd></div>
+        </dl>
+        <div className="ov-actions">
+          <Link href="/cartera" className="btn">Ver cartera</Link>
+          <Link href="/analista" className="btn btn-primary">Preguntar al analista</Link>
+        </div>
       </section>
 
-      <div className="grid g-main" style={{ marginTop: 24 }}>
+      <div className="grid g-main">
         <div className="grid" style={{ alignContent: "start" }}>
+          <div className="panel">
+            <div className="panel-head">
+              <h2 className="h2">Evolución de tu cartera</h2>
+              <span className="sub">Últimos 6 meses, en pesos</span>
+            </div>
+            <EquityCurve points={curve} height={230} />
+            <p className="insight">{insight}</p>
+          </div>
           <div className="panel">
             <div className="panel-head">
               <h2 className="h2">Lo que mueve a tus activos</h2>
@@ -89,44 +104,56 @@ export default function Home() {
               <NewsCard key={n.id} item={n} mine={symbols} compact={level === "experto"} />
             ))}
           </div>
-          <div className="panel">
-            <div className="panel-head">
-              <h2 className="h2">Movimientos del día</h2>
-              <span className="sub">Acciones, CEDEARs, bonos y ETFs</span>
-            </div>
-            <div className="grid g-2">
-              {[{ t: "Suben más", l: best }, { t: "Bajan más", l: worst }].map((col) => (
-                <div key={col.t}>
-                  <div className="sub" style={{ marginBottom: 6 }}>{col.t}</div>
-                  {col.l.map((q) => {
-                    const a = getAsset(q.symbol)!;
-                    return (
-                      <Link key={q.symbol} href={`/graficos?s=${q.symbol}`} className="mover">
-                        <span className="sym-badge">{q.symbol.slice(0, 4)}</span>
-                        <span style={{ minWidth: 0, flex: 1 }}>
-                          <span className="sym-name" style={{ display: "block" }}>{a.name}</span>
-                          <span className="sym-sub">{TYPE_LABEL[a.type]}</span>
-                        </span>
-                        <span style={{ textAlign: "right" }}>
-                          <span style={{ display: "block" }}>{price(q.price)}</span>
-                          <span className={tone(q.changePct)} style={{ fontSize: 13 }}>{pct(q.changePct)}</span>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
+          <div className="panel panel-flush">
+            <div className="panel-head">
+              <h2 className="h2">Mercado hoy</h2>
+              <div className="chips" role="group" aria-label="Movimientos">
+                <button className="chip" aria-pressed={moverTab === "suben"} onClick={() => setMoverTab("suben")}>Suben más</button>
+                <button className="chip" aria-pressed={moverTab === "bajan"} onClick={() => setMoverTab("bajan")}>Bajan más</button>
+              </div>
+            </div>
+            {movers.length > 0 && (
+              <div className="breadth" style={{ padding: "12px 16px" }}>
+                <div className="breadth-legend">
+                  <span><b className="up">▲ {breadth.up}</b> suben</span>
+                  {breadth.flat > 0 && <span>{breadth.flat} sin cambio</span>}
+                  <span>bajan <b className="down">{breadth.down} ▼</b></span>
+                </div>
+                <div className="breadth-bar" role="img" aria-label={`${breadth.up} activos suben y ${breadth.down} bajan`}>
+                  <span style={{ flex: breadth.up, background: "var(--up)" }} />
+                  {breadth.flat > 0 && <span style={{ flex: breadth.flat, background: "var(--muted)" }} />}
+                  <span style={{ flex: breadth.down, background: "var(--down)" }} />
+                </div>
+              </div>
+            )}
+            <div style={{ borderTop: "1px solid var(--border)" }}>
+              {list.map((q) => {
+                const a = getAsset(q.symbol)!;
+                return (
+                  <Link key={q.symbol} href={`/graficos?s=${q.symbol}`} className="mover">
+                    <span className="sym-badge">{q.symbol.slice(0, 4)}</span>
+                    <span style={{ minWidth: 0 }}>
+                      <span className="sym-name" style={{ display: "block" }}>{q.symbol}</span>
+                      <span className="sym-sub" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name} · {TYPE_LABEL[a.type]}</span>
+                    </span>
+                    <span style={{ textAlign: "right" }}>
+                      <span style={{ display: "block", fontWeight: 700 }}>{price(q.price)}</span>
+                      <span className={tone(q.changePct)} style={{ fontSize: 12.5, fontWeight: 600 }}>{pct(q.changePct)}</span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
           <Watchlist />
           <div className="panel ask">
-            <h2 className="h2" style={{ marginBottom: 6 }}>¿Dudas sobre un activo?</h2>
-            <p className="sub" style={{ margin: "0 0 14px" }}>
+            <div className="panel-head"><h2 className="h2">¿Dudas sobre un activo?</h2></div>
+            <p className="sub" style={{ margin: "0 0 12px", fontSize: 13 }}>
               El analista de Atlas lee tu cartera y los gráficos, y te responde a tu nivel.
             </p>
-            <div style={{ display: "grid", gap: 8 }}>
+            <div style={{ display: "grid", gap: 6 }}>
               {(level === "principiante"
                 ? ["¿Mi cartera está bien repartida?", "¿Qué es un CEDEAR?"]
                 : level === "intermedio"

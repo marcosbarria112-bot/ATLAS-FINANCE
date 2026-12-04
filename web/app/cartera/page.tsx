@@ -15,11 +15,11 @@ import { useStore } from "@/components/store";
 import { Term } from "@/components/Term";
 
 const TYPE_COLOR: Record<AssetType, string> = {
-  accion: "#c8a96a",
-  cedear: "#7fa7d9",
-  bono: "#4cc38a",
-  etf: "#a99ae6",
-  indice: "#6fd3c8",
+  accion: "var(--series-1)",
+  cedear: "var(--series-3)",
+  bono: "var(--series-2)",
+  etf: "var(--series-4)",
+  indice: "var(--series-5)",
 };
 
 function AddForm({ onDone }: { onDone: () => void }) {
@@ -87,8 +87,8 @@ function Correlations({ symbols }: { symbols: string[] }) {
               <th>{a}</th>
               {symbols.map((b) => {
                 const c = a === b ? 1 : correlation(rets[a], rets[b]);
-                const alpha = Math.min(Math.abs(c), 1) * 0.55;
-                const bg = c >= 0 ? `rgba(200,169,106,${alpha})` : `rgba(127,167,217,${alpha})`;
+                const mix = Math.round(Math.min(Math.abs(c), 1) * 55);
+                const bg = `color-mix(in srgb, var(${c >= 0 ? "--series-1" : "--series-2"}) ${mix}%, transparent)`;
                 return <td key={b} style={{ background: bg }}>{c.toFixed(2).replace(".", ",")}</td>;
               })}
             </tr>

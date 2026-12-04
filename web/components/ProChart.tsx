@@ -24,6 +24,7 @@ import { ema, rsi, sma } from "@/lib/indicators";
 import { atLeast, type Level } from "@/lib/level";
 import type { Candle } from "@/lib/market/types";
 import { price as fmtPrice, pct } from "@/lib/format";
+import { alpha, readChartTheme, useChartTheme, type ChartTheme } from "./prefs";
 import {
   IconBell, IconCursor, IconFib, IconHLine, IconMeasure, IconRect, IconTrash, IconTrend,
 } from "./icons";
@@ -42,14 +43,15 @@ const TOOLS: { id: Tool; label: string; Icon: (p: React.SVGProps<SVGSVGElement>)
 ];
 
 const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
-const COLORS = { up: "#4cc38a", down: "#e86a6a", brass: "#c8a96a", sky: "#7fa7d9", violet: "#a99ae6", text: "#e9eef4", muted: "#8494aa", grid: "rgba(34,51,79,0.45)" };
+// Colores como tokens CSS (para la interfaz); el gráfico los resuelve con el tema actual.
+const COLORS = { up: "var(--up)", down: "var(--down)", brass: "var(--series-2)", sky: "var(--series-3)", violet: "var(--series-4)", text: "var(--text)", muted: "var(--muted)", grid: "var(--border)" };
 
 type Indicator = "sma20" | "sma50" | "sma200" | "ema21" | "vol" | "rsi";
 const IND_META: Record<Indicator, { label: string; color: string; min: Level }> = {
   sma20: { label: "Media 20", color: COLORS.sky, min: "intermedio" },
   sma50: { label: "Media 50", color: COLORS.brass, min: "principiante" },
   sma200: { label: "Media 200", color: COLORS.violet, min: "intermedio" },
-  ema21: { label: "EMA 21", color: "#6fd3c8", min: "experto" },
+  ema21: { label: "EMA 21", color: "var(--series-5)", min: "experto" },
   vol: { label: "Volumen", color: COLORS.muted, min: "intermedio" },
   rsi: { label: "RSI 14", color: COLORS.brass, min: "intermedio" },
 };
@@ -146,26 +148,18 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     return candles[0].time;
   }, [candles]);
 
+  const [th, themeKey] = useChartTheme();
+  const thRef = useRef<ChartTheme | null>(null);
+  thRef.current = th;
+
   // ---- Creación del gráfico ----
   useEffect(() => {
     if (!holder.current) return;
     const chart = createChart(holder.current, {
       autoSize: true,
-      layout: {
-        background: { type: ColorType.Solid, color: "transparent" },
-        textColor: COLORS.muted,
-        fontFamily: "Hanken Grotesk Variable, system-ui, sans-serif",
-        fontSize: 12,
-        panes: { separatorColor: "rgba(34,51,79,0.9)", separatorHoverColor: "rgba(200,169,106,0.25)" },
-      },
-      grid: { vertLines: { color: COLORS.grid }, horzLines: { color: COLORS.grid } },
-      crosshair: {
-        mode: CrosshairMode.Normal,
-        vertLine: { color: "rgba(200,169,106,0.45)", labelBackgroundColor: "#1a2a44", style: LineStyle.Dashed },
-        horzLine: { color: "rgba(200,169,106,0.45)", labelBackgroundColor: "#1a2a44", style: LineStyle.Dashed },
-      },
-      rightPriceScale: { borderColor: "rgba(34,51,79,0.9)" },
-      timeScale: { borderColor: "rgba(34,51,79,0.9)", rightOffset: 8, barSpacing: 7 },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, fontFamily: "Manrope Variable, system-ui, sans-serif", fontSize: 11.5 },
+      crosshair: { mode: CrosshairMode.Normal },
+      timeScale: { rightOffset: 8, barSpacing: 7 },
       localization: { locale: "es-AR", priceFormatter: (p: number) => fmtPrice(p) },
     });
     chartRef.current = chart;
@@ -176,10 +170,28 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     };
   }, []);
 
+  // Colores del gráfico según el tema elegido.
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const t = readChartTheme();
+    chart.applyOptions({
+      layout: { textColor: t.muted, panes: { separatorColor: t.border, separatorHoverColor: alpha(t.accent, 0.3) } },
+      grid: { vertLines: { color: alpha(t.grid, 0.6) }, horzLines: { color: alpha(t.grid, 0.6) } },
+      crosshair: {
+        vertLine: { color: alpha(t.muted, 0.7), labelBackgroundColor: t.label, style: LineStyle.Dashed },
+        horzLine: { color: alpha(t.muted, 0.7), labelBackgroundColor: t.label, style: LineStyle.Dashed },
+      },
+      rightPriceScale: { borderColor: t.border },
+      timeScale: { borderColor: t.border },
+    });
+  }, [themeKey]);
+
   // ---- Series ----
   useEffect(() => {
     const chart = chartRef.current;
-    if (!chart || !candles.length) return;
+    if (!chart || !candles.length || !th) return;
+    const IND_COLOR: Record<Indicator, string> = { sma20: th.s3, sma50: th.s2, sma200: th.s4, ema21: th.s5, vol: th.muted, rsi: th.s2 };
     const prevRange = chart.timeScale().getVisibleLogicalRange();
     const created: ISeriesApi<SeriesType>[] = [];
     const closes = candles.map((c) => c.close);
@@ -188,14 +200,14 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     let main: ISeriesApi<SeriesType>;
     if (style === "velas") {
       main = chart.addSeries(CandlestickSeries, {
-        upColor: COLORS.up, downColor: COLORS.down, borderVisible: false,
-        wickUpColor: COLORS.up, wickDownColor: COLORS.down,
+        upColor: th.up, downColor: th.down, borderVisible: false,
+        wickUpColor: th.up, wickDownColor: th.down,
       });
       main.setData(candles.map((c) => ({ time: c.time as Time, open: c.open, high: c.high, low: c.low, close: c.close })));
     } else {
       main = chart.addSeries(AreaSeries, {
-        lineColor: COLORS.brass, lineWidth: 2,
-        topColor: "rgba(200,169,106,0.22)", bottomColor: "rgba(200,169,106,0.0)",
+        lineColor: th.accent, lineWidth: 2,
+        topColor: alpha(th.accent, 0.22), bottomColor: alpha(th.accent, 0),
       });
       main.setData(candles.map((c) => ({ time: c.time as Time, value: c.close })));
     }
@@ -209,20 +221,20 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
       return s;
     };
 
-    if (inds.has("sma20")) line(sma(closes, 20), IND_META.sma20.color);
-    if (inds.has("sma50")) line(sma(closes, 50), IND_META.sma50.color);
-    if (inds.has("sma200")) line(sma(closes, 200), IND_META.sma200.color);
-    if (inds.has("ema21")) line(ema(closes, 21), IND_META.ema21.color);
+    if (inds.has("sma20")) line(sma(closes, 20), IND_COLOR.sma20);
+    if (inds.has("sma50")) line(sma(closes, 50), IND_COLOR.sma50);
+    if (inds.has("sma200")) line(sma(closes, 200), IND_COLOR.sma200);
+    if (inds.has("ema21")) line(ema(closes, 21), IND_COLOR.ema21);
     if (inds.has("vol") && candles.some((c) => c.volume > 0)) {
       const v = chart.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
       chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      v.setData(candles.map((c) => ({ time: c.time as Time, value: c.volume, color: c.close >= c.open ? "rgba(76,195,138,0.28)" : "rgba(232,106,106,0.28)" })));
+      v.setData(candles.map((c) => ({ time: c.time as Time, value: c.volume, color: alpha(c.close >= c.open ? th.up : th.down, 0.3) })));
       created.push(v);
     }
     if (inds.has("rsi")) {
-      const r = line(rsi(closes), COLORS.brass, 1, 1);
-      r.createPriceLine({ price: 70, color: "rgba(232,106,106,0.5)", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "" });
-      r.createPriceLine({ price: 30, color: "rgba(76,195,138,0.5)", lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "" });
+      const r = line(rsi(closes), IND_COLOR.rsi, 1, 1);
+      r.createPriceLine({ price: 70, color: alpha(th.muted, 0.6), lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "" });
+      r.createPriceLine({ price: 30, color: alpha(th.muted, 0.6), lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "" });
       const panes = chart.panes();
       if (panes[1]) {
         panes[0].setStretchFactor(3);
@@ -253,7 +265,7 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
         try { chart.removeSeries(s); } catch { /* ya removida */ }
       }
     };
-  }, [candles, style, inds, compact, index, symbol]);
+  }, [candles, style, inds, compact, index, symbol, th]);
 
   // Alertas: las líneas marcadas para seguir se muestran también en el eje de precios.
   useEffect(() => {
@@ -261,7 +273,7 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     if (!main) return;
     const lines = drawings
       .filter((d) => d.kind === "hline" && d.alert)
-      .map((d) => main.createPriceLine({ price: d.a.p, color: COLORS.brass, lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "alerta" }));
+      .map((d) => main.createPriceLine({ price: d.a.p, color: thRef.current?.accent ?? "#7b8cff", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: true, title: "alerta" }));
     return () => {
       for (const l of lines) {
         try { main.removePriceLine(l); } catch { /* serie ya removida */ }
@@ -298,7 +310,8 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
       raf = requestAnimationFrame(draw);
       const cv = canvas.current;
       const chart = chartRef.current;
-      if (!cv || !chart || !mainRef.current) return;
+      const t = thRef.current;
+      if (!cv || !chart || !mainRef.current || !t) return;
       const dpr = window.devicePixelRatio || 1;
       const w = cv.clientWidth;
       const h = cv.clientHeight;
@@ -315,14 +328,14 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
       ctx.beginPath();
       ctx.rect(0, 0, paneW, paneH);
       ctx.clip();
-      ctx.font = "500 11.5px Hanken Grotesk Variable, system-ui, sans-serif";
+      ctx.font = "600 11.5px Manrope Variable, system-ui, sans-serif";
       const all = pending.current ? [...drawingsRef.current, pending.current] : drawingsRef.current;
       for (const d of all) {
         const sel = d.id === selectedRef.current || d === pending.current;
         const A = coords(d.a);
         const B = d.b ? coords(d.b) : null;
         ctx.lineWidth = sel ? 2 : 1.5;
-        ctx.strokeStyle = d.alert ? COLORS.brass : sel ? "#e3cc97" : "#c9d6e6";
+        ctx.strokeStyle = d.alert ? t.accent : sel ? t.accentStrong : t.drawing;
         ctx.fillStyle = ctx.strokeStyle;
         ctx.setLineDash([]);
         if (d.kind === "hline" && A) {
@@ -341,9 +354,9 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
           for (const P of [A, B]) { ctx.beginPath(); ctx.arc(P[0], P[1], sel ? 4 : 3, 0, Math.PI * 2); ctx.fill(); }
         }
         if (d.kind === "rect") {
-          ctx.fillStyle = "rgba(127,167,217,0.10)";
+          ctx.fillStyle = alpha(t.s3, 0.1);
           ctx.fillRect(Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.abs(B[0] - A[0]), Math.abs(B[1] - A[1]));
-          ctx.strokeStyle = sel ? "#e3cc97" : "rgba(127,167,217,0.8)";
+          ctx.strokeStyle = sel ? t.accentStrong : alpha(t.s3, 0.8);
           ctx.strokeRect(Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.abs(B[0] - A[0]), Math.abs(B[1] - A[1]));
         }
         if (d.kind === "fib") {
@@ -353,22 +366,22 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
             const p = d.b!.p + (d.a.p - d.b!.p) * f;
             const y = mainRef.current!.priceToCoordinate(p);
             if (y === null) continue;
-            ctx.strokeStyle = f === 0.618 || f === 0.5 ? "rgba(200,169,106,0.9)" : "rgba(200,169,106,0.45)";
+            ctx.strokeStyle = alpha(t.s2, f === 0.618 || f === 0.5 ? 0.9 : 0.45);
             ctx.setLineDash(f === 0 || f === 1 ? [] : [4, 4]);
             ctx.beginPath();
             ctx.moveTo(x0, y);
             ctx.lineTo(x1, y);
             ctx.stroke();
-            ctx.fillStyle = "rgba(227,204,151,0.95)";
+            ctx.fillStyle = t.s2;
             ctx.fillText(`${(f * 100).toFixed(1).replace(".", ",")}%  ${fmtPrice(p)}`, x0 + 6, y - 4);
           }
         }
         if (d.kind === "measure") {
           const change = d.b!.p / d.a.p - 1;
           const up = change >= 0;
-          ctx.fillStyle = up ? "rgba(76,195,138,0.13)" : "rgba(232,106,106,0.13)";
+          ctx.fillStyle = alpha(up ? t.up : t.down, 0.13);
           ctx.fillRect(Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.abs(B[0] - A[0]), Math.abs(B[1] - A[1]));
-          ctx.strokeStyle = up ? COLORS.up : COLORS.down;
+          ctx.strokeStyle = up ? t.up : t.down;
           ctx.beginPath();
           ctx.moveTo(A[0], A[1]);
           ctx.lineTo(B[0], B[1]);
@@ -378,11 +391,11 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
           const tw = ctx.measureText(label).width + 16;
           const lx = (A[0] + B[0]) / 2 - tw / 2;
           const ly = Math.min(A[1], B[1]) - 26;
-          ctx.fillStyle = "#1a2a44";
+          ctx.fillStyle = t.label;
           ctx.beginPath();
           ctx.roundRect(lx, ly, tw, 20, 6);
           ctx.fill();
-          ctx.fillStyle = up ? COLORS.up : COLORS.down;
+          ctx.fillStyle = up ? t.up : t.down;
           ctx.fillText(label, lx + 8, ly + 14);
         }
       }
