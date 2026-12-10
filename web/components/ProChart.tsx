@@ -57,7 +57,7 @@ const IND_META: Record<Indicator, { label: string; color: string; min: Level }> 
   sma200: { label: "Media 200", color: COLORS.violet, min: "intermedio" },
   ema21: { label: "EMA 21", color: "var(--series-5)", min: "experto" },
   vol: { label: "Volumen", color: COLORS.muted, min: "intermedio" },
-  rsi: { label: "RSI 14", color: COLORS.brass, min: "intermedio" },
+  rsi: { label: "RSI 14", color: "var(--series-1)", min: "intermedio" },
 };
 
 function addBusinessDays(date: string, n: number): string {
@@ -182,7 +182,7 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     const t = readChartTheme();
     chart.applyOptions({
       layout: { textColor: t.muted, panes: { separatorColor: t.border, separatorHoverColor: alpha(t.accent, 0.3) } },
-      grid: { vertLines: { color: alpha(t.grid, 0.6) }, horzLines: { color: alpha(t.grid, 0.6) } },
+      grid: { vertLines: { visible: false }, horzLines: { color: t.grid } },
       crosshair: {
         vertLine: { color: alpha(t.muted, 0.7), labelBackgroundColor: t.label, style: LineStyle.Dashed },
         horzLine: { color: alpha(t.muted, 0.7), labelBackgroundColor: t.label, style: LineStyle.Dashed },
@@ -196,7 +196,7 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || !candles.length || !th) return;
-    const IND_COLOR: Record<Indicator, string> = { sma20: th.s3, sma50: th.s2, sma200: th.s4, ema21: th.s5, vol: th.muted, rsi: th.s2 };
+    const IND_COLOR: Record<Indicator, string> = { sma20: th.s3, sma50: th.s2, sma200: th.s4, ema21: th.s5, vol: th.muted, rsi: th.s1 };
     const prevRange = chart.timeScale().getVisibleLogicalRange();
     const created: ISeriesApi<SeriesType>[] = [];
     const closes = candles.map((c) => c.close);
@@ -212,7 +212,7 @@ export function ProChart({ symbol, candles, level, height = 520, compact = false
     } else {
       main = chart.addSeries(AreaSeries, {
         lineColor: th.accent, lineWidth: 2,
-        topColor: alpha(th.accent, 0.22), bottomColor: alpha(th.accent, 0),
+        topColor: alpha(th.accent, 0.1), bottomColor: alpha(th.accent, 0.1),
       });
       main.setData(candles.map((c) => ({ time: c.time as Time, value: c.close })));
     }

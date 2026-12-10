@@ -56,45 +56,44 @@ export default function Home() {
   return (
     <>
       <h1 className="visually-hidden">Inicio</h1>
-      <section className="overview" aria-label="Resumen de tu cartera">
-        <div className="ov-main">
-          <span className="sub">{greeting()}. Tu patrimonio invertido</span>
-          <span className="ov-value serif-num">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</span>
-          <span className="sub">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
-        </div>
-        <dl className="ov-stats">
-          <div>
-            <dt>Hoy</dt>
-            <dd className={tone(s.dayChangeArs)}>
-              {s.dayChangeArs >= 0 ? "+" : "−"}{money(Math.abs(s.dayChangeArs), "ARS", 0)} <span style={{ fontWeight: 600, fontSize: 13 }}>{pct(dayPct)}</span>
-            </dd>
-          </div>
-          <div>
-            <dt><Term k="rendimiento">Resultado total</Term></dt>
-            <dd className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</dd>
-          </div>
-          {level !== "principiante" && Number.isFinite(ret6m) && (
-            <div><dt>6 meses</dt><dd className={tone(ret6m)}>{pct(ret6m * 100)}</dd></div>
-          )}
-          <div><dt>Atado al dólar</dt><dd>{pct(s.usdExposure * 100, 0, false)}</dd></div>
-          <div><dt><Term k="diversificacion">Diversificación</Term></dt><dd><span className={`tag tag-${div.tone}`}>{div.label}</span></dd></div>
-        </dl>
-        <div className="ov-actions">
-          <Link href="/cartera" className="btn">Ver cartera</Link>
-          <Link href="/analista" className="btn btn-primary">Preguntar al analista</Link>
-        </div>
-      </section>
 
       <div className="grid g-main">
         <div className="grid" style={{ alignContent: "start" }}>
-          <div className="panel">
-            <div className="panel-head">
-              <h2 className="h2">Evolución de tu cartera</h2>
-              <span className="sub">Últimos 6 meses, en pesos</span>
+          <section className="hero" aria-label="Resumen de tu cartera">
+            <div className="hero-top">
+              <div className="hero-figure">
+                <span className="hero-label" suppressHydrationWarning>{greeting()}. Tu patrimonio invertido</span>
+                <span className="hero-value">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</span>
+                <span className="hero-day">
+                  <b className={tone(s.dayChangeArs)}>
+                    {s.dayChangeArs >= 0 ? "▲ +" : "▼ −"}{money(Math.abs(s.dayChangeArs), "ARS", 0)} ({pct(dayPct)})
+                  </b>
+                  <span>hoy</span>
+                  <span className="hero-usd">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
+                </span>
+              </div>
+              <div className="hero-actions">
+                <Link href="/cartera" className="btn">Ver cartera</Link>
+                <Link href="/analista" className="btn btn-primary">Preguntar al analista</Link>
+              </div>
             </div>
-            <EquityCurve points={curve} height={230} />
-            <p className="insight">{insight}</p>
-          </div>
+            <div className="hero-chart">
+              <span className="hero-caption">Evolución de los últimos 6 meses, en pesos</span>
+              <EquityCurve points={curve} height={230} />
+            </div>
+            <dl className="hero-stats">
+              <div>
+                <dt><Term k="rendimiento">Resultado total</Term></dt>
+                <dd className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</dd>
+              </div>
+              {level !== "principiante" && Number.isFinite(ret6m) && (
+                <div><dt>6 meses</dt><dd className={tone(ret6m)}>{pct(ret6m * 100)}</dd></div>
+              )}
+              <div><dt>Atado al dólar</dt><dd>{pct(s.usdExposure * 100, 0, false)}</dd></div>
+              <div><dt><Term k="diversificacion">Diversificación</Term></dt><dd><span className={`tag tag-${div.tone}`}>{div.label}</span></dd></div>
+            </dl>
+            <p className="hero-insight">{insight}</p>
+          </section>
           <div className="panel">
             <div className="panel-head">
               <h2 className="h2">Lo que mueve a tus activos</h2>

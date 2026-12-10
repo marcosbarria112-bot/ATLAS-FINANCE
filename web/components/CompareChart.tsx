@@ -17,7 +17,7 @@ export function CompareChart({ a, b, height = 380 }: { a: Candle[]; b: Candle[];
     const chart = createChart(el.current, {
       autoSize: true,
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: th.muted, fontFamily: "Manrope Variable, system-ui, sans-serif", fontSize: 11.5 },
-      grid: { vertLines: { visible: false }, horzLines: { color: alpha(th.grid, 0.6) } },
+      grid: { vertLines: { visible: false }, horzLines: { color: th.grid } },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false },
       crosshair: { vertLine: { labelBackgroundColor: th.label }, horzLine: { labelBackgroundColor: th.label } },
@@ -33,7 +33,7 @@ export function CompareChart({ a, b, height = 380 }: { a: Candle[]; b: Candle[];
       const base = series[0].close;
       const s = chart.addSeries(LineSeries, { color: colors[i], lineWidth: 2, priceLineVisible: false });
       s.setData(series.map((c) => ({ time: c.time as Time, value: (c.close / base) * 100 })));
-      if (i === 0) s.createPriceLine({ price: 100, color: alpha(th.muted, 0.6), lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "" });
+      if (i === 0) s.createPriceLine({ price: 100, color: th.muted, lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: false, title: "Base 100" });
     });
     chart.timeScale().fitContent();
     return () => chart.remove();

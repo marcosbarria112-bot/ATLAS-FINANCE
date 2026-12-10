@@ -8,20 +8,61 @@ import { correlation, returns } from "@/lib/indicators";
 import { diversificationLabel, summarize, type Holding } from "@/lib/portfolio";
 import { AssetPicker } from "@/components/AssetPicker";
 import { useHistories, useQuotes } from "@/components/data";
-import { Donut } from "@/components/Donut";
 import { IconPlus, IconTrash } from "@/components/icons";
 import { Legal } from "@/components/Legal";
 import { FREE_LIMITS, PremiumLock, usePlan } from "@/components/plan";
 import { useStore } from "@/components/store";
 import { Term } from "@/components/Term";
 
+// El color sigue al tipo de activo, nunca a su puesto: si cambia el reparto, los colores no se mueven.
 const TYPE_COLOR: Record<AssetType, string> = {
   accion: "var(--series-1)",
-  cedear: "var(--series-3)",
   bono: "var(--series-2)",
-  etf: "var(--series-4)",
-  indice: "var(--series-5)",
+  cedear: "var(--series-3)",
+  indice: "var(--series-4)",
+  etf: "var(--series-5)",
 };
+
+/** Reparto por tipo: barra segmentada fina + lista con muestra de color, monto y porcentaje. */
+function Split({ parts }: { parts: { key: AssetType; valueArs: number; weight: number }[] }) {
+  return (
+    <div className="split">
+      <div className="split-bar" role="img" aria-label={parts.map((t) => `${TYPE_LABEL[t.key]} ${pct(t.weight * 100, 1, false)}`).join(", ")}>
+        {parts.map((t) => (
+          <span key={t.key} style={{ flexGrow: t.weight, background: TYPE_COLOR[t.key] }} title={`${TYPE_LABEL[t.key]}: ${pct(t.weight * 100, 1, false)}`} />
+        ))}
+      </div>
+      <ul className="split-list">
+        {parts.map((t) => (
+          <li key={t.key}>
+            <i style={{ background: TYPE_COLOR[t.key] }} aria-hidden="true" />
+            <span>{TYPE_LABEL[t.key]}</span>
+            <span className="split-ars">{money(t.valueArs, "ARS", 0)}</span>
+            <b>{pct(t.weight * 100, 1, false)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Quitar pide confirmación en el mismo lugar: el peligro se ve antes del clic definitivo. */
+function RemoveButton({ symbol, onConfirm }: { symbol: string; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (asking) {
+    return (
+      <span className="confirm-remove" role="group" aria-label={`¿Quitar ${symbol}?`}>
+        <button className="btn btn-sm btn-danger-solid" onClick={onConfirm} autoFocus>Quitar</button>
+        <button className="btn btn-sm btn-ghost" onClick={() => setAsking(false)}>No</button>
+      </span>
+    );
+  }
+  return (
+    <button className="pc-tool" style={{ width: 30, height: 30 }} aria-label={`Quitar ${symbol}`} title={`Quitar ${symbol}`} onClick={() => setAsking(true)}>
+      <IconTrash width={16} height={16} />
+    </button>
+  );
+}
 
 function AddForm({ onDone }: { onDone: () => void }) {
   const { addHolding } = useStore();
@@ -110,7 +151,7 @@ export default function Portfolio() {
   const [editing, setEditing] = useState<Holding | null>(null);
   const div = diversificationLabel(s);
 
-  const slices = s.byType.map((t) => ({ label: TYPE_LABEL[t.type], value: t.valueArs, color: TYPE_COLOR[t.type] }));
+  const parts = s.byType.map((t) => ({ key: t.type, valueArs: t.valueArs, weight: t.weight }));
 
   return (
     <>
@@ -160,13 +201,13 @@ export default function Portfolio() {
                 <thead>
                   <tr>
                     <th>Activo</th>
-                    <th className="num">{level === "principiante" ? "Tenés" : "Cantidad"}</th>
-                    <th className="num">{level === "principiante" ? "Pagaste" : "PPC"}</th>
-                    <th className="num">Precio</th>
-                    {level !== "principiante" && <th className="num">Hoy</th>}
+                    <th className="num col-opt">{level === "principiante" ? "Tenés" : "Cantidad"}</th>
+                    <th className="num col-opt">{level === "principiante" ? "Pagaste" : "PPC"}</th>
+                    <th className="num col-opt">Precio</th>
+                    {level !== "principiante" && <th className="num col-opt">Hoy</th>}
                     <th className="num">Valor</th>
                     <th className="num">Resultado</th>
-                    {level !== "principiante" && <th className="num">Peso</th>}
+                    {level !== "principiante" && <th className="num col-opt">Peso</th>}
                     <th />
                   </tr>
                 </thead>
@@ -179,7 +220,7 @@ export default function Portfolio() {
                           <span><span className="sym-name" style={{ display: "block" }}>{p.symbol}</span><span className="sym-sub">{TYPE_LABEL[p.type]}</span></span>
                         </Link>
                       </td>
-                      <td className="num">
+                      <td className="num col-opt">
                         {editing?.id === p.id ? (
                           <input className="input" style={{ width: 90, height: 32 }} defaultValue={p.quantity}
                             onBlur={(e) => { const v = Number(e.target.value.replace(",", ".")); if (v > 0) updateHolding({ ...editing, quantity: v }); setEditing(null); }}
@@ -188,19 +229,17 @@ export default function Portfolio() {
                           <button className="btn-link" onClick={() => setEditing(p)} title="Editar cantidad">{p.quantity.toLocaleString("es-AR")}</button>
                         )}
                       </td>
-                      <td className="num">{price(p.avgPrice)}</td>
-                      <td className="num">{price(p.price)}</td>
-                      {level !== "principiante" && <td className={`num ${tone(p.dayChangePct)}`}>{pct(p.dayChangePct)}</td>}
+                      <td className="num col-opt">{price(p.avgPrice)}</td>
+                      <td className="num col-opt">{price(p.price)}</td>
+                      {level !== "principiante" && <td className={`num col-opt ${tone(p.dayChangePct)}`}>{pct(p.dayChangePct)}</td>}
                       <td className="num">{money(p.valueArs, "ARS", 0)}</td>
                       <td className={`num ${tone(p.pnlArs)}`}>
                         {pct(p.pnlPct * 100)}
                         {level !== "experto" && <span className="sym-sub" style={{ display: "block" }}>{p.pnlArs >= 0 ? "+" : "−"}{money(Math.abs(p.pnlArs), "ARS", 0)}</span>}
                       </td>
-                      {level !== "principiante" && <td className="num">{pct(p.weight * 100, 1, false)}</td>}
+                      {level !== "principiante" && <td className="num col-opt">{pct(p.weight * 100, 1, false)}</td>}
                       <td className="num">
-                        <button className="pc-tool" style={{ width: 30, height: 30 }} aria-label={`Quitar ${p.symbol}`} onClick={() => removeHolding(p.id)}>
-                          <IconTrash width={16} height={16} />
-                        </button>
+                        <RemoveButton symbol={p.symbol} onConfirm={() => removeHolding(p.id)} />
                       </td>
                     </tr>
                   ))}
@@ -211,19 +250,7 @@ export default function Portfolio() {
           <div className="grid g-2" style={{ alignItems: "start" }}>
             <div className="panel">
               <div className="panel-head"><h2 className="h2"><Term k="diversificacion">Cómo está repartida</Term></h2><span className={`tag tag-${div.tone}`}>{div.label}</span></div>
-              <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
-                <Donut slices={slices}>
-                  <div>
-                    <div className="serif-num" style={{ fontSize: 30, lineHeight: 1 }}>{s.positions.length}</div>
-                    <div className="sub">activos</div>
-                  </div>
-                </Donut>
-                <ul className="legend">
-                  {s.byType.map((t) => (
-                    <li key={t.type}><i style={{ background: TYPE_COLOR[t.type] }} />{TYPE_LABEL[t.type]}<b>{pct(t.weight * 100, 1, false)}</b></li>
-                  ))}
-                </ul>
-              </div>
+              <Split parts={parts} />
               <div className="bar-row">
                 <div className="sub" style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Atado al dólar</span><span>{pct(s.usdExposure * 100, 0, false)}</span>
