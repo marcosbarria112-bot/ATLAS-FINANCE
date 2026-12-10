@@ -43,6 +43,17 @@ export function CompareView() {
     return compare(profile(assetA.symbol, ha.candles, ba.candles), profile(assetB.symbol, hb.candles, bb.candles), ha.candles, hb.candles);
   }, [ha.candles, hb.candles, ba.candles, bb.candles, assetA.symbol, assetB.symbol]);
 
+  // Cuánto valdrían hoy $100 invertidos al inicio del período, sobre las ruedas que comparten ambos.
+  const grown = useMemo(() => {
+    if (!ra.candles || !rb.candles) return null;
+    const bT = new Set(rb.candles.map((c) => c.time));
+    const aT = new Set(ra.candles.map((c) => c.time));
+    const a = ra.candles.filter((c) => bT.has(c.time));
+    const b = rb.candles.filter((c) => aT.has(c.time));
+    if (a.length < 2 || b.length < 2) return null;
+    return [(a[a.length - 1].close / a[0].close) * 100, (b[b.length - 1].close / b[0].close) * 100] as const;
+  }, [ra.candles, rb.candles]);
+
   const set = (a: string, b: string) => router.replace(`/comparador?a=${a}&b=${b}`);
 
   const rows: Row[] = [
@@ -76,6 +87,11 @@ export function CompareView() {
             <AssetPicker value={assetA.symbol} exclude={assetB.symbol} onChange={(s) => set(s, assetB.symbol)} label="Primer activo" />
             <div className="sub" style={{ marginTop: 6 }}>{assetA.name} · {TYPE_LABEL[assetA.type]}</div>
           </div>
+          <div className="vs-result">
+            <span>$100 hoy valen</span>
+            <b>{grown ? `$ ${grown[0].toFixed(1).replace(".", ",")}` : "—"}</b>
+            {grown && <span className={grown[0] >= 100 ? "up" : "down"}>{grown[0] >= 100 ? "▲" : "▼"} {pct(grown[0] - 100)}</span>}
+          </div>
         </div>
         <button className="btn vs-swap" aria-label="Intercambiar activos" onClick={() => set(assetB.symbol, assetA.symbol)}>
           <IconCompare width={18} height={18} />
@@ -85,6 +101,11 @@ export function CompareView() {
           <div style={{ flex: 1 }}>
             <AssetPicker value={assetB.symbol} exclude={assetA.symbol} onChange={(s) => set(assetA.symbol, s)} label="Segundo activo" />
             <div className="sub" style={{ marginTop: 6 }}>{assetB.name} · {TYPE_LABEL[assetB.type]}</div>
+          </div>
+          <div className="vs-result">
+            <span>$100 hoy valen</span>
+            <b>{grown ? `$ ${grown[1].toFixed(1).replace(".", ",")}` : "—"}</b>
+            {grown && <span className={grown[1] >= 100 ? "up" : "down"}>{grown[1] >= 100 ? "▲" : "▼"} {pct(grown[1] - 100)}</span>}
           </div>
         </div>
       </div>

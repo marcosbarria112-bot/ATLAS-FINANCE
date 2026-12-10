@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SymBadge } from "@/components/SymBadge";
 import { useMemo, useState } from "react";
 import { getAsset, TYPE_LABEL } from "@/lib/catalog";
 import { money, pct, price, tone } from "@/lib/format";
@@ -8,11 +9,45 @@ import { rankNews } from "@/lib/news";
 import { diversificationLabel, equityCurve, summarize } from "@/lib/portfolio";
 import { useAllQuotes, useHistories, useNews, useQuotes } from "@/components/data";
 import { EquityCurve } from "@/components/EquityCurve";
+import { Sparkline } from "@/components/Sparkline";
 import { Legal } from "@/components/Legal";
 import { NewsCard } from "@/components/NewsCard";
 import { useStore } from "@/components/store";
 import { Term } from "@/components/Term";
 import { Watchlist } from "@/components/Watchlist";
+
+const MARKETS = ["MERV", "SPX", "NDX", "GD30"];
+
+/** Franja de mercados: los índices de referencia y el dólar, con su recorrido del último mes. */
+function MarketStrip({ fx }: { fx: number }) {
+  const { quotes } = useAllQuotes();
+  const bySym = new Map(quotes.map((q) => [q.symbol, q]));
+  return (
+    <section className="mkt-strip" aria-label="Mercados de referencia">
+      {MARKETS.map((sym) => {
+        const q = bySym.get(sym);
+        const a = getAsset(sym);
+        return (
+          <Link key={sym} href={`/graficos?s=${sym}`} className="mkt">
+            <span className="mkt-name">{a?.name ?? sym}</span>
+            <span className="mkt-val">{q ? price(q.price) : "—"}</span>
+            {q ? (
+              <span className={`mkt-chg ${tone(q.changePct)}`}>{q.changePct >= 0 ? "▲" : "▼"} {pct(q.changePct)}</span>
+            ) : (
+              <span className="mkt-chg flat">…</span>
+            )}
+            <span className="mkt-spark">{q && <Sparkline values={q.spark} width={112} height={38} area />}</span>
+          </Link>
+        );
+      })}
+      <Link href="/cartera" className="mkt">
+        <span className="mkt-name">Dólar de referencia</span>
+        <span className="mkt-val">{money(fx, "ARS", 0)}</span>
+        <span className="mkt-chg flat">Lo editás en Cartera</span>
+      </Link>
+    </section>
+  );
+}
 
 function greeting() {
   const h = new Date().getHours();
@@ -52,49 +87,59 @@ export default function Home() {
   const breadth = movers.reduce((a, q) => (q.changePct > 0 ? { ...a, up: a.up + 1 } : q.changePct < 0 ? { ...a, down: a.down + 1 } : { ...a, flat: a.flat + 1 }), { up: 0, down: 0, flat: 0 });
   const dayPct = s.valueArs ? (s.dayChangeArs / (s.valueArs - s.dayChangeArs)) * 100 : 0;
   const list = moverTab === "suben" ? best : worst;
+  let maxMove = 0;
+  for (const q of list) maxMove = Math.max(maxMove, Math.abs(q.changePct));
 
   return (
     <>
       <h1 className="visually-hidden">Inicio</h1>
-      <section className="overview" aria-label="Resumen de tu cartera">
-        <div className="ov-main">
-          <span className="sub">{greeting()}. Tu patrimonio invertido</span>
-          <span className="ov-value serif-num">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</span>
-          <span className="sub">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
-        </div>
-        <dl className="ov-stats">
-          <div>
-            <dt>Hoy</dt>
-            <dd className={tone(s.dayChangeArs)}>
-              {s.dayChangeArs >= 0 ? "+" : "−"}{money(Math.abs(s.dayChangeArs), "ARS", 0)} <span style={{ fontWeight: 600, fontSize: 13 }}>{pct(dayPct)}</span>
-            </dd>
-          </div>
-          <div>
-            <dt><Term k="rendimiento">Resultado total</Term></dt>
-            <dd className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</dd>
-          </div>
-          {level !== "principiante" && Number.isFinite(ret6m) && (
-            <div><dt>6 meses</dt><dd className={tone(ret6m)}>{pct(ret6m * 100)}</dd></div>
-          )}
-          <div><dt>Atado al dólar</dt><dd>{pct(s.usdExposure * 100, 0, false)}</dd></div>
-          <div><dt><Term k="diversificacion">Diversificación</Term></dt><dd><span className={`tag tag-${div.tone}`}>{div.label}</span></dd></div>
-        </dl>
-        <div className="ov-actions">
-          <Link href="/cartera" className="btn">Ver cartera</Link>
-          <Link href="/analista" className="btn btn-primary">Preguntar al analista</Link>
-        </div>
-      </section>
+      <MarketStrip fx={fx} />
 
       <div className="grid g-main">
         <div className="grid" style={{ alignContent: "start" }}>
-          <div className="panel">
-            <div className="panel-head">
-              <h2 className="h2">Evolución de tu cartera</h2>
-              <span className="sub">Últimos 6 meses, en pesos</span>
+          <section className="hero" aria-label="Resumen de tu cartera">
+            <div className="hero-top">
+              <div className="hero-figure">
+                <span className="hero-label" suppressHydrationWarning>{greeting()}. Tu patrimonio invertido</span>
+                <span className="hero-value">{s.valueArs ? money(s.valueArs, "ARS", 0) : "$ —"}</span>
+                <span className="hero-day">
+                  <b className={tone(s.dayChangeArs)}>
+                    {s.dayChangeArs >= 0 ? "▲ +" : "▼ −"}{money(Math.abs(s.dayChangeArs), "ARS", 0)} ({pct(dayPct)})
+                  </b>
+                  <span>hoy</span>
+                  <span className="hero-usd">≈ US$ {Math.round(s.valueArs / fx).toLocaleString("es-AR")}</span>
+                </span>
+              </div>
+              <div className="hero-actions">
+                <Link href="/cartera" className="btn">Ver cartera</Link>
+                <Link href="/analista" className="btn btn-primary">Preguntar al analista</Link>
+              </div>
             </div>
-            <EquityCurve points={curve} height={230} />
-            <p className="insight">{insight}</p>
-          </div>
+            <div className="hero-chart">
+              <span className="hero-caption">Evolución de los últimos 6 meses, en pesos</span>
+              <EquityCurve points={curve} height={230} />
+            </div>
+            <dl className="hero-stats">
+              <div>
+                <dt><Term k="rendimiento">Resultado total</Term></dt>
+                <dd className={tone(s.pnlArs)}>{pct(s.pnlPct * 100)}</dd>
+              </div>
+              {level !== "principiante" && Number.isFinite(ret6m) && (
+                <div><dt>6 meses</dt><dd className={tone(ret6m)}>{pct(ret6m * 100)}</dd></div>
+              )}
+              <div><dt>Atado al dólar</dt><dd>{pct(s.usdExposure * 100, 0, false)}</dd></div>
+              <div>
+                <dt><Term k="diversificacion">Diversificación</Term></dt>
+                <dd><span className={`tag tag-${div.tone}`}>{div.label}</span></dd>
+                {s.byType.length > 0 && (
+                  <span className="hero-split" role="img" aria-label={s.byType.map((t) => `${TYPE_LABEL[t.type]} ${pct(t.weight * 100, 0, false)}`).join(", ")}>
+                    {s.byType.map((t) => <i key={t.type} data-type={t.type} style={{ flexGrow: t.weight }} title={`${TYPE_LABEL[t.type]}: ${pct(t.weight * 100, 1, false)}`} />)}
+                  </span>
+                )}
+              </div>
+            </dl>
+            <p className="hero-insight">{insight}</p>
+          </section>
           <div className="panel">
             <div className="panel-head">
               <h2 className="h2">Lo que mueve a tus activos</h2>
@@ -133,10 +178,13 @@ export default function Home() {
                 const a = getAsset(q.symbol)!;
                 return (
                   <Link key={q.symbol} href={`/graficos?s=${q.symbol}`} className="mover">
-                    <span className="sym-badge">{q.symbol.slice(0, 4)}</span>
+                    <SymBadge symbol={q.symbol} type={a.type} />
                     <span style={{ minWidth: 0 }}>
                       <span className="sym-name" style={{ display: "block" }}>{q.symbol}</span>
                       <span className="sym-sub" style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.name} · {TYPE_LABEL[a.type]}</span>
+                    </span>
+                    <span className="mover-bar" aria-hidden="true">
+                      <i className={q.changePct >= 0 ? "is-up" : "is-down"} style={{ width: `${maxMove ? (Math.abs(q.changePct) / maxMove) * 100 : 0}%` }} />
                     </span>
                     <span style={{ textAlign: "right" }}>
                       <span style={{ display: "block", fontWeight: 700 }}>{price(q.price)}</span>

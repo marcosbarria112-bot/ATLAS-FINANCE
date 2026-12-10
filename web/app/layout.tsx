@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 import { Shell } from "@/components/Shell";
 import { PlanProvider } from "@/components/plan";
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
     "Tu cartera de acciones, CEDEARs, bonos e índices, gráficos profesionales, noticias que te afectan y un analista con IA que se adapta a tu nivel.",
 };
 
-export const viewport: Viewport = { themeColor: "#151922" };
+export const viewport: Viewport = { themeColor: "#15181f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

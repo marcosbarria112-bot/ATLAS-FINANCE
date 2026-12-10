@@ -32,7 +32,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     const d = document.documentElement;
     d.dataset.theme = prefs.theme;
     d.dataset.palette = prefs.palette;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", prefs.theme === "claro" ? "#ffffff" : "#151922");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", prefs.theme === "claro" ? "#ffffff" : "#15181f");
   }, [prefs]);
 
   const update = useCallback((patch: Partial<Prefs>) => {

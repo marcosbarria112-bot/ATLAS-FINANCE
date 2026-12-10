@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LEVELS } from "@/lib/level";
-import { IconSend, IconSpark } from "@/components/icons";
+import { IconSend, Logo } from "@/components/icons";
 import { Markdown } from "@/components/Markdown";
 import { useStore } from "@/components/store";
 
@@ -93,7 +93,7 @@ export function AnalystView() {
       <div className="chat-log" aria-live="polite">
         {msgs.length === 0 && (
           <div className="chat-empty">
-            <span className="chat-empty-mark"><IconSpark width={24} height={24} /></span>
+            <span className="chat-empty-mark"><Logo /></span>
             <h2>¿Qué querés entender hoy?</h2>
             <p className="sub">Preguntá por un activo, pedí una comparación, revisá el riesgo de tu cartera o pedí que te explique un concepto.</p>
             <div className="chat-suggest">

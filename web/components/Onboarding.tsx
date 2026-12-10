@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Level } from "@/lib/level";
 import { SignInButton } from "./Account";
+import { Logo } from "./icons";
 import { useStore } from "./store";
 
 // Tres preguntas para ubicar al usuario. Siempre puede cambiar el nivel después.
@@ -54,16 +55,23 @@ export function Onboarding() {
   return (
     <div className="backdrop" role="dialog" aria-modal="true" aria-labelledby="onb-title">
       <div className="modal">
-        <div className="sub" style={{ marginBottom: 18 }}>
+        <div className="onb-brand">
+          <Logo className="brand-mark" />
+          <span className="brand-name">Atlas</span>
+        </div>
+        <div className="steps" aria-hidden="true">
+          {QUESTIONS.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}
+        </div>
+        <div className="sub" style={{ marginBottom: 8 }}>
           Pregunta {step + 1} de {QUESTIONS.length}
         </div>
         <h2 id="onb-title">{current.q}</h2>
-        <p className="sub" style={{ margin: "0 0 22px" }}>
+        <p className="onb-lead">
           Con tus respuestas ajustamos el lenguaje, las métricas y las herramientas que ves.
         </p>
-        <div style={{ display: "grid", gap: 10 }}>
+        <div className="onb-options">
           {current.a.map((a) => (
-            <button key={a.t} className="btn" style={{ justifyContent: "flex-start", height: 48 }} onClick={() => pick(a.s)}>
+            <button key={a.t} className="onb-option" onClick={() => pick(a.s)}>
               {a.t}
             </button>
           ))}

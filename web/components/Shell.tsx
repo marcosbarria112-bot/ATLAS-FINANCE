@@ -1,6 +1,5 @@
 "use client";
 
-import "@fontsource-variable/manrope";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
