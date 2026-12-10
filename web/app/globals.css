@@ -11,7 +11,7 @@
 :root[data-theme="oscuro"] {
   /* Superficies: grafito azulado de baja saturación (descansa la vista, no compite con los datos) */
   /* El panel es el grafito del logo (#15181F): la app y la marca comparten base. */
-  --bg: #0f1115;          /* lienzo detrás de los paneles */
+  --bg: #0c0e12;          /* lienzo detrás de los paneles */
   --bg-inset: #0b0d10;    /* campos de texto, pozos */
   --surface: #15181f;     /* paneles = grafito del logo */
   --surface-2: #1b1f27;   /* elevado, hover */
@@ -52,6 +52,9 @@
   --series-5: #b77cf0;
 
   --shadow-pop: 0 18px 48px -12px rgba(0, 0, 0, 0.6);
+  /* Profundidad sin brillos: un filo de luz de 1 px arriba y una sombra corta abajo. */
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --head-bg: #171a22;     /* franja de encabezado de cada panel */
   --scrim: rgba(5, 7, 10, 0.72);
   color-scheme: dark;
 }
@@ -60,7 +63,7 @@
   --brand: #b45f24;         /* cobre del logo sobre fondo claro */
   --brand-soft: color-mix(in srgb, #b45f24 10%, transparent);
   --brand-line: color-mix(in srgb, #b45f24 40%, transparent);
-  --bg: #f2f3f5;
+  --bg: #eef0f3;
   --bg-inset: #ffffff;
   --surface: #ffffff;
   --surface-2: #f6f7f8;
@@ -92,6 +95,8 @@
   --series-5: #9b4fe0;
 
   --shadow-pop: 0 18px 40px -14px rgba(16, 24, 40, 0.22);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 0 0 0 transparent;
+  --head-bg: #fafbfc;
   --scrim: rgba(16, 24, 40, 0.42);
   color-scheme: light;
 }
@@ -296,6 +301,7 @@ button { cursor: pointer; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
+  box-shadow: var(--card-shadow);
   padding: 14px 16px 16px;
   min-width: 0;
 }
@@ -305,6 +311,8 @@ button { cursor: pointer; }
   margin: -14px -16px 14px;
   padding: 6px 12px 6px 16px;
   border-bottom: 1px solid var(--border);
+  background: var(--head-bg);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 .panel-flush { padding: 0; }
 .panel-flush > .panel-head { margin: 0; }
@@ -392,10 +400,19 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 
 .sym { display: flex; align-items: center; gap: 10px; }
 .sym-badge {
-  width: 30px; height: 30px; border-radius: 7px; flex: none;
+  --tc: var(--muted);
+  width: 32px; height: 32px; border-radius: 8px; flex: none;
   display: grid; place-items: center; font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em;
-  background: var(--surface-3); color: var(--text-2);
+  background: color-mix(in srgb, var(--tc) 16%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 32%, transparent);
+  color: var(--text);
 }
+/* Mismo color por tipo que el reparto de la cartera. */
+[data-type="accion"] { --tc: var(--series-1); }
+[data-type="bono"] { --tc: var(--series-2); }
+[data-type="cedear"] { --tc: var(--series-3); }
+[data-type="indice"] { --tc: var(--series-4); }
+[data-type="etf"] { --tc: var(--series-5); }
 .sym-name { font-weight: 700; }
 .sym-sub { font-size: 12px; color: var(--muted); }
 
@@ -445,15 +462,16 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 /* ---------- Encabezado de activo (gráficos) ---------- */
 
 .quote-head {
-  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-  padding: 10px 16px; margin-bottom: 12px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 18px 20px; margin-bottom: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
+  box-shadow: var(--card-shadow);
 }
 .quote-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.quote-id h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
-.quote-id .sym-badge { width: 36px; height: 36px; font-size: 10.5px; }
+.quote-id h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.quote-id .sym-badge { width: 44px; height: 44px; font-size: 11px; border-radius: 10px; }
 .quote-price { display: flex; align-items: baseline; gap: 10px; }
-.quote-price .serif-num { font-size: 24px; line-height: 1; }
+.quote-price .serif-num { font-size: 36px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .quote-stats { display: flex; gap: 20px; flex-wrap: wrap; margin: 0; }
 .quote-stats > div { display: flex; flex-direction: column; gap: 1px; }
 .quote-stats dt { font-size: 11.5px; color: var(--muted); }
@@ -513,6 +531,7 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 .hero {
   padding: 22px 24px 0; min-width: 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
+  box-shadow: var(--card-shadow);
 }
 .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .hero-figure { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -562,12 +581,12 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 
 .insight { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 13.5px; }
 
-.mover { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
+.mover { display: grid; grid-template-columns: auto minmax(0, 1fr) 64px 76px; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); }
 .mover:hover { background: var(--surface-2); }
 .mover:last-child { border-bottom: 0; }
 .ask { background: var(--surface); }
 
-.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 88px 26px; align-items: center; gap: 10px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--border); }
+.wl-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 84px 26px; align-items: center; gap: 10px; padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--border); }
 .wl-row:hover { background: var(--surface-2); }
 .wl-row:last-child { border-bottom: 0; }
 .wl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -587,10 +606,10 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 .prose h4 { margin: 12px 0 6px; color: var(--text); font-size: 14px; }
 
 /* ---------- Cartera ---------- */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.stats > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-left: 1px solid var(--border); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--card-shadow); }
+.stats > div { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-left: 1px solid var(--border); }
 .stats > div:first-child { border-left: 0; }
-.stats b { font-size: 22px; line-height: 1.25; }
+.stats b { font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; }
 @media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; } .stats > div:nth-child(3) { border-left: 0; } .stats > div:nth-child(n+3) { border-top: 1px solid var(--border); } }
 .add-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 12px; }
 @media (max-width: 860px) { .add-grid { grid-template-columns: 1fr; } }
@@ -837,3 +856,68 @@ label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px
 .onb-option::after { content: "›"; color: var(--muted); font-size: 20px; line-height: 1; }
 .onb-option:hover { border-color: var(--accent); background: var(--surface-2); }
 .onb-option:hover::after { color: var(--accent); }
+
+/* ---------- Franja de mercados (inicio) ---------- */
+.mkt-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-bottom: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--card-shadow); overflow: hidden; }
+.mkt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; column-gap: 10px;
+  padding: 12px 16px; border-left: 1px solid var(--border); transition: background 0.12s var(--ease); min-width: 0; }
+.mkt:first-child { border-left: 0; }
+.mkt:hover { background: var(--surface-2); }
+.mkt-name { grid-column: 1; font-size: 12.5px; color: var(--text-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mkt-val { grid-column: 1; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.mkt-chg { grid-column: 1; font-size: 12.5px; font-weight: 700; }
+.mkt-chg.flat { font-weight: 500; color: var(--muted); }
+.mkt-spark { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+@media (max-width: 1180px) { .mkt-spark svg { width: 72px; } }
+@media (max-width: 860px) {
+  .mkt-strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-lg); }
+  .mkt { flex: 0 0 72%; scroll-snap-align: start; }
+}
+
+/* Magnitud del movimiento en "Mercado hoy" */
+.mover-bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.mover-bar i { display: block; height: 100%; border-radius: 3px; }
+.mover-bar i.is-up { background: var(--up); }
+.mover-bar i.is-down { background: var(--down); margin-left: auto; }
+.mover { transition: background 0.12s var(--ease); }
+.mover:hover, .wl-row:hover, .table tbody tr:hover { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* Reparto en el bloque principal */
+.hero-split { display: flex; gap: 2px; height: 6px; margin-top: 8px; max-width: 180px; }
+.hero-split i { background: var(--tc); border-radius: 2px; min-width: 3px; }
+
+/* Rango de 52 semanas en el encabezado de cotización */
+.range52 dd { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12.5px; color: var(--text-2); }
+.range52-track { position: relative; width: 120px; height: 4px; border-radius: 2px; background: var(--surface-3); }
+.range52-track i { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--surface); transform: translate(-50%, -50%); }
+
+/* Noticia principal */
+.news-lead .news-title { font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; margin: 8px 0 6px; }
+.news-lead .news-sum { font-size: 15px; }
+.news-lead { padding-bottom: 16px; }
+
+/* Peso de cada posición: barra relativa a la mayor */
+.weight { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.weight-track { width: 56px; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.weight-track i { display: block; height: 100%; background: var(--series-1); border-radius: 2px; }
+
+/* Estados vacíos con la marca */
+.empty-rich { max-width: 560px; margin: 32px auto; padding: 40px 28px; }
+.empty-mark { width: 56px; height: 56px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--brand-soft); border: 1px solid var(--brand-line); color: var(--brand); }
+.empty-mark svg { width: 28px; height: 28px; }
+.empty-rich h3 { font-size: 22px; letter-spacing: -0.02em; }
+.empty-rich p { font-size: 15px; }
+
+.stats b, .mkt-val, .hero-value { white-space: nowrap; }
+@media (max-width: 860px) {
+  .stats b { font-size: 20px; }
+  .stats > div { padding: 12px 14px; }
+}
+
+/* Comparador: resultado de $100 en cada lado */
+.vs-side { box-shadow: var(--card-shadow); padding: 14px 16px; }
+.vs-result { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; padding-left: 14px; border-left: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.vs-result b { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; color: var(--text); line-height: 1.15; }
+.vs-result .up, .vs-result .down { font-weight: 700; }

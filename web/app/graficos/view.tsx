@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SymBadge } from "@/components/SymBadge";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { describeProfile, profile, riskLabel } from "@/lib/analysis";
@@ -35,12 +36,22 @@ export function ChartsView() {
   const prev = candles?.[candles.length - 2];
   const dayChg = last && prev ? (last.close / prev.close - 1) * 100 : 0;
   const watched = watchlist.includes(asset.symbol);
+  // Rango de las últimas 52 semanas (~252 ruedas): dónde está el precio entre su mínimo y su máximo.
+  const yr = useMemo(() => {
+    const c = full.candles?.slice(-252);
+    if (!c?.length) return null;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const k of c) { if (k.low < lo) lo = k.low; if (k.high > hi) hi = k.high; }
+    const now = c[c.length - 1].close;
+    return { lo, hi, pos: hi > lo ? (now - lo) / (hi - lo) : 0.5 };
+  }, [full.candles]);
 
   return (
     <>
       <section className="quote-head" aria-label="Cotización">
         <div className="quote-id">
-          <span className="sym-badge">{asset.symbol.slice(0, 4)}</span>
+          <SymBadge symbol={asset.symbol} type={asset.type} />
           <div style={{ minWidth: 0 }}>
             <h1>{asset.name}</h1>
             <div className="sub">{asset.symbol} · {TYPE_LABEL[asset.type]} · {asset.market} · {asset.currency}</div>
@@ -56,6 +67,18 @@ export function ChartsView() {
             <div><dt>Máximo</dt><dd>{price(last.high)}</dd></div>
             <div><dt>Mínimo</dt><dd>{price(last.low)}</dd></div>
             {p && <div><dt>1 año</dt><dd className={tone(p.ret1y)}>{pct(p.ret1y * 100)}</dd></div>}
+            {yr && (
+              <div className="range52">
+                <dt>Rango 52 semanas</dt>
+                <dd>
+                  <span>{price(yr.lo)}</span>
+                  <span className="range52-track" role="img" aria-label={`El precio está al ${Math.round(yr.pos * 100)} % del camino entre el mínimo y el máximo del año`}>
+                    <i style={{ left: `${yr.pos * 100}%` }} />
+                  </span>
+                  <span>{price(yr.hi)}</span>
+                </dd>
+              </div>
+            )}
             {p && <div><dt>Sector</dt><dd>{asset.sector}</dd></div>}
           </dl>
         )}

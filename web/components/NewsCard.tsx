@@ -5,10 +5,10 @@ import { timeAgo } from "@/lib/format";
 const TONE: Record<string, string> = { positivo: "▲ Positiva", negativo: "▼ Negativa", neutral: "Neutral" };
 const IMPACT = { alto: "Impacto alto", medio: "Impacto medio", bajo: "Impacto bajo" } as const;
 
-export function NewsCard({ item, mine, compact }: { item: NewsItem; mine: string[]; compact?: boolean }) {
+export function NewsCard({ item, mine, compact, lead }: { item: NewsItem; mine: string[]; compact?: boolean; lead?: boolean }) {
   const hits = item.symbols.filter((s) => mine.includes(s));
   return (
-    <article className="news">
+    <article className={`news ${lead ? "news-lead" : ""}`}>
       <div className="news-meta">
         <span className={`news-tone ${item.tone}`}>{TONE[item.tone] ?? "Neutral"}</span>
         <span>{item.source}</span>

@@ -6,6 +6,7 @@ import { pct, price, tone } from "@/lib/format";
 import { useQuotes } from "./data";
 import { IconStar } from "./icons";
 import { Sparkline } from "./Sparkline";
+import { SymBadge } from "./SymBadge";
 import { useStore } from "./store";
 
 export function Watchlist() {
@@ -26,9 +27,12 @@ export function Watchlist() {
           if (!a) return null;
           return (
             <div key={s} className="wl-row">
-              <Link href={`/graficos?s=${s}`} style={{ minWidth: 0 }}>
-                <div className="sym-name">{s}</div>
-                <div className="sym-sub wl-name">{a.name} · {TYPE_LABEL[a.type]}</div>
+              <Link href={`/graficos?s=${s}`} className="sym" style={{ minWidth: 0 }}>
+                <SymBadge symbol={s} type={a.type} />
+                <span style={{ minWidth: 0 }}>
+                  <span className="sym-name" style={{ display: "block" }}>{s}</span>
+                  <span className="sym-sub wl-name" style={{ display: "block" }}>{a.name} · {TYPE_LABEL[a.type]}</span>
+                </span>
               </Link>
               {q ? <Sparkline values={q.spark} width={76} height={26} /> : <div className="skeleton" style={{ height: 20 }} />}
               <div style={{ textAlign: "right" }}>

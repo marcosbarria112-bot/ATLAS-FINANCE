@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SymBadge } from "@/components/SymBadge";
 import { useMemo, useState } from "react";
 import { getAsset, TYPE_LABEL, type AssetType } from "@/lib/catalog";
 import { money, pct, price, tone } from "@/lib/format";
@@ -8,7 +9,7 @@ import { correlation, returns } from "@/lib/indicators";
 import { diversificationLabel, summarize, type Holding } from "@/lib/portfolio";
 import { AssetPicker } from "@/components/AssetPicker";
 import { useHistories, useQuotes } from "@/components/data";
-import { IconPlus, IconTrash } from "@/components/icons";
+import { IconPlus, IconTrash, Logo } from "@/components/icons";
 import { Legal } from "@/components/Legal";
 import { FREE_LIMITS, PremiumLock, usePlan } from "@/components/plan";
 import { useStore } from "@/components/store";
@@ -187,7 +188,8 @@ export default function Portfolio() {
       </div>
 
       {holdings.length === 0 ? (
-        <div className="panel empty">
+        <div className="panel empty empty-rich">
+          <span className="empty-mark"><Logo /></span>
           <h3>Tu cartera está vacía</h3>
           <p>Agregá tu primer activo para ver su valor, tu resultado y cómo está repartido tu dinero.</p>
           <button className="btn btn-primary" onClick={() => setAdding(true)}>Agregar activo</button>
@@ -216,7 +218,7 @@ export default function Portfolio() {
                     <tr key={p.id}>
                       <td>
                         <Link href={`/graficos?s=${p.symbol}`} className="sym">
-                          <span className="sym-badge">{p.symbol.slice(0, 4)}</span>
+                          <SymBadge symbol={p.symbol} type={p.type} />
                           <span><span className="sym-name" style={{ display: "block" }}>{p.symbol}</span><span className="sym-sub">{TYPE_LABEL[p.type]}</span></span>
                         </Link>
                       </td>
@@ -237,7 +239,11 @@ export default function Portfolio() {
                         {pct(p.pnlPct * 100)}
                         {level !== "experto" && <span className="sym-sub" style={{ display: "block" }}>{p.pnlArs >= 0 ? "+" : "−"}{money(Math.abs(p.pnlArs), "ARS", 0)}</span>}
                       </td>
-                      {level !== "principiante" && <td className="num col-opt">{pct(p.weight * 100, 1, false)}</td>}
+                      {level !== "principiante" && (
+                        <td className="num col-opt">
+                          <span className="weight"><span className="weight-track" aria-hidden="true"><i style={{ width: `${Math.min(p.weight * 100 / Math.max(s.topWeight, 0.01), 100)}%` }} /></span>{pct(p.weight * 100, 1, false)}</span>
+                        </td>
+                      )}
                       <td className="num">
                         <RemoveButton symbol={p.symbol} onConfirm={() => removeHolding(p.id)} />
                       </td>

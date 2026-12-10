@@ -6,7 +6,7 @@ import { getAsset } from "@/lib/catalog";
 import { LEVELS } from "@/lib/level";
 import { price } from "@/lib/format";
 import { Avatar, SignInButton, SyncDot } from "@/components/Account";
-import { IconBell } from "@/components/icons";
+import { IconBell, Logo } from "@/components/icons";
 import { useStore } from "@/components/store";
 
 interface Alert { drawingId: string; symbol: string; price: number; createdAt: string; triggeredAt: string | null }
@@ -85,9 +85,11 @@ export default function AccountPage() {
 
   if (mode === "disabled")
     return (
-      <div className="empty">
+      <div className="panel empty empty-rich">
+        <span className="empty-mark"><Logo /></span>
         <h3>Las cuentas todavía no están activas</h3>
-        <p>Por ahora tu cartera y tus dibujos se guardan en este navegador.</p>
+        <p>Por ahora tu cartera y tus dibujos se guardan en este navegador. Cuando activemos las cuentas vas a poder entrar con Google y verlos en cualquier dispositivo.</p>
+        <Link href="/cartera" className="btn btn-primary">Ir a mi cartera</Link>
       </div>
     );
 

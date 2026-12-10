@@ -72,7 +72,7 @@ export default function NewsPage() {
               <p>No hay noticias que afecten a tus activos con este filtro. Probá con “Todas”.</p>
             </div>
           )}
-          {shown.map((n) => <NewsCard key={n.id} item={n} mine={symbols} />)}
+          {shown.map((n, i) => <NewsCard key={n.id} item={n} mine={symbols} lead={i === 0} />)}
         </div>
         <div className="grid" style={{ alignContent: "start" }}>
           <div className="panel">
