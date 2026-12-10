@@ -28,6 +28,7 @@
   --accent-strong: #a9b4ff;
   --accent-bg: #4f5fe8;     /* fondo de botón principal (texto blanco 5:1) */
   --accent-bg-hover: #5f6ef2;
+  --brand: #e8935a;         /* cobre claro del logo (solo marca, nunca datos) */
   --on-accent: #ffffff;
 
   /* Resultado: solo para ganancias y pérdidas */
@@ -52,6 +53,7 @@
 }
 
 :root[data-theme="claro"] {
+  --brand: #b45f24;         /* cobre del logo sobre fondo claro */
   --bg: #f2f4f7;
   --bg-inset: #ffffff;
   --surface: #ffffff;
@@ -165,7 +167,7 @@ button { cursor: pointer; }
   border-bottom: 1px solid var(--border);
 }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; }
-.brand-mark { width: 24px; height: 24px; flex: none; }
+.brand-mark { width: 24px; height: 24px; flex: none; color: var(--brand); }
 .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
 
 .topnav { display: flex; align-items: stretch; height: 100%; gap: 2px; min-width: 0; }

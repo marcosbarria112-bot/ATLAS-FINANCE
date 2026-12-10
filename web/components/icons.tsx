@@ -29,12 +29,17 @@ export const IconText = (p: P) => (<svg {...base} {...p}><path d="M6 6h12M12 6v1
 export const IconBell = (p: P) => (<svg {...base} {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>);
 
 export function Logo({ className }: { className?: string }) {
-  // Un cuadrado índigo con una ruta ascendente que termina en un punto de llegada.
+  // Símbolo "Rendimiento": un signo % cuya barra es una cotización que sube con un retroceso.
+  // Es el corte para tamaños chicos (trazo y puntos más gruesos). Color: var(--brand).
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent-bg)" />
-      <path d="M7.5 21.5 12.5 15l4 3.5 6-8.5" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="23.5" cy="9.5" r="2.2" fill="#fff" />
+    <svg viewBox="16 26 224 216" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M55.14 210.14 127.14 138.14 98.86 109.86 26.86 181.86Z M98.86 138.14 130.86 170.14 159.14 141.86 127.14 109.86Z M159.14 170.14 219.14 110.14 190.86 81.86 130.86 141.86Z" />
+      <circle cx="41" cy="196" r="20" />
+      <circle cx="113" cy="124" r="20" />
+      <circle cx="145" cy="156" r="20" />
+      <circle cx="205" cy="96" r="20" />
+      <circle cx="61" cy="52" r="30" />
+      <circle cx="201" cy="200" r="34" />
     </svg>
   );
 }
